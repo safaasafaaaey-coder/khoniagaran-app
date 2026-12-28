@@ -1474,8 +1474,7 @@
 
   function shareReel(reel, prefix = '') {
     const bot = (state.catalog.brand && state.catalog.brand.telegramBot) || 'khoniagaran_bot';
-    const appShort = (state.catalog.brand && state.catalog.brand.miniAppShortName) || 'app';
-    const link = `https://t.me/${bot}/${appShort}?startapp=${encodeURIComponent(reel.id)}`;
+    const link = `https://t.me/${bot}?startapp=${encodeURIComponent(reel.id)}`;
     const text = [prefix, `«${reel.firstLine}»`, `${reel.vocalist} — ${modeNameOf(reel)}`].filter(Boolean).join('\n');
     const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
@@ -1550,13 +1549,29 @@
 
   function handleDeepLink() {
     const params = new URLSearchParams(window.location.search);
+    let hashSp = '';
+    try {
+      const h = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+      if (h) {
+        const hp = new URLSearchParams(h);
+        hashSp = hp.get('tgWebAppStartParam') || hp.get('startapp') || '';
+        if (!hashSp && hp.get('tgWebAppData')) {
+          const inner = new URLSearchParams(hp.get('tgWebAppData'));
+          hashSp = inner.get('start_param') || '';
+        }
+      }
+    } catch (_) {}
     const sp =
       (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
       params.get('startapp') ||
       params.get('tgWebAppStartParam') ||
+      hashSp ||
       '';
     if (!sp) return;
     const clean = sp.trim();
+    if (clean === 'home') return switchTab('home');
+    if (clean === 'radif' || clean === 'search') return switchTab('search');
+    if (clean === 'library') return switchTab('library');
     if (clean === 'fal') return switchTab('fal');
     if (clean.startsWith('mode_')) {
       const m = state.radifMap.get(clean.slice(5));
