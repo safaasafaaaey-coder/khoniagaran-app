@@ -417,6 +417,31 @@
           </div>
         </section>
       `);
+
+      const groups = (state.catalog.artists || []).filter((a) => a.isGroup);
+      if (groups.length) {
+        htmlParts.push(`
+          <section class="sp-shelf">
+            <div class="sp-shelf-head">
+              <span class="sp-shelf-title">گروه‌های موسیقی ماندگار</span>
+              <span class="sp-shelf-more">${toFa(groups.length)} گروه</span>
+            </div>
+            <div class="sp-shelf-row">
+              ${groups.map((g) => `
+                <button class="sp-group-card" data-artist="${esc(g.name)}" type="button">
+                  <div class="sp-group-img-box">
+                    ${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(g.name)}" loading="lazy" />` : buildTazhibMedallion(g.name, g.medallionBg || '#25395e')}
+                    <div class="sp-group-scrim">
+                      <span class="sp-group-title">${esc(g.name)}</span>
+                      <span class="sp-group-cnt">${toFa(g.count)} اثر</span>
+                    </div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `);
+      }
     }
 
     // Fal Promo Banner
@@ -678,7 +703,8 @@
       cover: a.photo || '',
       useTazhib: !a.photo,
       medallionBg: a.medallionBg || '#25395e',
-      isRound: true,
+      isRound: !a.isGroup,
+      isWide: !!a.isGroup,
       color: a.medallionBg || '#5a4326',
       ids: list.map((r) => r.id),
     });
@@ -740,6 +766,7 @@
 
     const coverBox = $('colCoverBox');
     coverBox.classList.toggle('is-round', !!cfg.isRound);
+    coverBox.classList.toggle('is-wide', !!cfg.isWide);
     if (cfg.isFavHero) {
       coverBox.innerHTML = `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#7a264d,#d9a441);font-size:74px;color:#fff">♥</div>`;
     } else if (cfg.useTazhib) {
@@ -1459,7 +1486,7 @@
   // ==================== BOOT ====================
   async function boot() {
     try {
-      const resp = await fetch('data/catalog.json?v=3.2');
+      const resp = await fetch('data/catalog.json?v=3.3');
       const data = await resp.json();
       state.catalog = data;
       state.reels = data.reels || [];
