@@ -457,9 +457,9 @@
       `);
     }
 
-    // Shelf 4: Poets (Illuminated Persian Tazhib Medallions for Classical Poets + Real Portraits for Contemporary!)
+    // Shelf 4: Poets (Illuminated Persian Tazhib Medallions for Classical Poets + Real Portraits for ALL Contemporary!)
     if (f === 'all' || f === 'artists') {
-      const poets = (state.catalog.poets || []).slice(0, 18);
+      const poets = state.catalog.poets || [];
       htmlParts.push(`
         <section class="sp-shelf">
           <div class="sp-shelf-head">
@@ -1486,7 +1486,7 @@
   // ==================== BOOT ====================
   async function boot() {
     try {
-      const resp = await fetch('data/catalog.json?v=3.3');
+      const resp = await fetch('data/catalog.json?v=3.4');
       const data = await resp.json();
       state.catalog = data;
       state.reels = data.reels || [];
