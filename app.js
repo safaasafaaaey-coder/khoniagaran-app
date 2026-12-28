@@ -127,7 +127,7 @@
         return c;
       }
     }
-    return modeReels.length ? artOf(modeReels[0]) : 'assets/logo.png';
+    return modeReels.length ? artOf(modeReels[0]) : 'assets/logo.png?v=5';
   }
   const state = {
     catalog: null,
@@ -156,7 +156,7 @@
     falReel: null,
   };
 
-  const artOf = (r) => (r && (r.albumCover || r.cover)) || 'assets/logo.png';
+  const artOf = (r) => (r && (r.albumCover || r.cover)) || 'assets/logo.png?v=5';
   const auraCss = (r, alpha = 1) => {
     const a = (r && r.aura) || [72, 54, 38];
     return `rgba(${a[0]}, ${a[1]}, ${a[2]}, ${alpha})`;
@@ -353,7 +353,7 @@
                   <img src="${esc(p.cover)}" alt="" loading="${idx < 5 ? 'eager' : 'lazy'}" />
                   <div class="sp-ed-overlay">
                     <div class="sp-ed-brand">
-                      <img src="assets/logo.png" alt="" />
+                      <img src="assets/logo.png?v=5" alt="" />
                       <span class="sp-ed-tag">${toFa(p.ids.length)} اثر</span>
                     </div>
                     <div class="sp-ed-title">${esc(p.title)}</div>
@@ -749,7 +749,7 @@
       title: 'تازه‌شنیده‌ها',
       subtitle: ids.length ? 'آخرین آوازهایی که در خنیاگران شنیده‌ای' : 'هنوز اثری پخش نکرده‌ای',
       kicker: 'تاریخچهٔ شنیداری',
-      cover: ids.length ? artOf(state.byId.get(ids[0])) : 'assets/logo.png',
+      cover: ids.length ? artOf(state.byId.get(ids[0])) : 'assets/logo.png?v=5',
       color: '#254a63',
       ids,
     });
