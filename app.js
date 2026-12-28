@@ -171,6 +171,62 @@
       .join('، ')
       .trim();
 
+  function shortCalliLabel(name) {
+    const s = String(name || '').trim();
+    if (s.startsWith('ابوسعید')) return 'ابوسعید';
+    if (s.startsWith('فروغی')) return 'فروغی';
+    if (s.startsWith('فخرالدین')) return 'عراقی';
+    if (s.startsWith('صفای')) return 'صفا';
+    if (s.startsWith('طبیب')) return 'طبیب';
+    if (s.startsWith('فرصت')) return 'فرصت';
+    if (s.startsWith('علی‌اکبر')) return 'شیدا';
+    if (s.length <= 12) return s;
+    return s.split(' ')[0];
+  }
+
+  function buildTazhibMedallion(name, bgHex = '#1b3668', sizeCls = '') {
+    const label = shortCalliLabel(name);
+    return `
+      <div class="sp-tazhib-medallion ${sizeCls}" style="--med-bg:${esc(bgHex)}">
+        <svg class="sp-tazhib-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" stroke="rgba(242,206,126,0.38)" stroke-width="0.8" stroke-dasharray="2 3.5"/>
+          <circle cx="60" cy="60" r="47" stroke="rgba(242,206,126,0.52)" stroke-width="0.9"/>
+          <g stroke="rgba(242,206,126,0.24)" stroke-width="0.75">
+            <polygon points="60,8 71,49 112,60 71,71 60,112 49,71 8,60 49,49"/>
+            <polygon points="60,8 71,49 112,60 71,71 60,112 49,71 8,60 49,49" transform="rotate(22.5 60 60)"/>
+            <polygon points="60,8 71,49 112,60 71,71 60,112 49,71 8,60 49,49" transform="rotate(45 60 60)"/>
+            <polygon points="60,8 71,49 112,60 71,71 60,112 49,71 8,60 49,49" transform="rotate(67.5 60 60)"/>
+          </g>
+          <circle cx="60" cy="60" r="34" fill="rgba(8,10,18,0.44)" stroke="rgba(247,217,140,0.34)" stroke-width="0.7"/>
+        </svg>
+        <span class="sp-tazhib-name">${esc(label)}</span>
+      </div>
+    `;
+  }
+
+  function diversifyByCover(list, limit = 18) {
+    // Interleave albums so identical album covers (e.g. Golhaye Tazeh) don't repeat side-by-side!
+    const out = [];
+    const rest = [];
+    const seen = new Set();
+    for (const r of list) {
+      const key = artOf(r);
+      const isGolha = (r.album || '').includes('گل‌های تازه');
+      const bucketKey = isGolha ? 'golha_red' : key;
+      if (!seen.has(bucketKey) && out.length < limit) {
+        seen.add(bucketKey);
+        out.push(r);
+      } else {
+        rest.push(r);
+      }
+    }
+    for (const r of rest) {
+      if (out.length >= limit) break;
+      out.push(r);
+    }
+    return out;
+  }
+
   // ==================== PERSISTENCE (Telegram CloudStorage + localStorage) ====================
   const FAV_KEY = 'khoniagaran_favs_v3';
   const REC_KEY = 'khoniagaran_recent_v3';
@@ -311,10 +367,10 @@
       `);
     }
 
-    // Shelf 2: Latest Full-Audio Tracks (Instant Tap-to-Play!)
+    // Shelf 2: Latest Full-Audio Tracks (Diversified official album covers — Instant Tap-to-Play!)
     if (f === 'all' || f === 'audio') {
       const playable = state.reels.filter((r) => !!r.audioUrl);
-      const list = f === 'audio' ? playable.slice(0, 30) : playable.slice(0, 18);
+      const list = f === 'audio' ? playable.slice(0, 30) : diversifyByCover(playable, 18);
       htmlParts.push(`
         <section class="sp-shelf">
           <div class="sp-shelf-head">
@@ -337,22 +393,22 @@
       `);
     }
 
-    // Shelf 3: Popular Musicians (REAL CIRCULAR PORTRAITS — Exact Spotify Artists Row!)
+    // Shelf 3: Solo Musicians ONLY (ALL 28 WITH REAL VERIFIED PORTRAITS — Zero single faces for groups!)
     if (f === 'all' || f === 'artists') {
-      const artists = (state.catalog.artists || []).slice().sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || b.count - a.count);
+      const artists = (state.catalog.artists || []).filter((a) => !a.isGroup);
       htmlParts.push(`
         <section class="sp-shelf">
           <div class="sp-shelf-head">
             <span class="sp-shelf-title">همنوازانِ ماندگار</span>
-            <span class="sp-shelf-more">${toFa(artists.length)} هنرمند</span>
+            <span class="sp-shelf-more">${toFa(artists.length)} نوازنده</span>
           </div>
           <div class="sp-shelf-row">
-            ${artists.slice(0, 22).map((a) => `
+            ${artists.map((a, idx) => `
               <button class="sp-circle-card" data-artist="${esc(a.name)}" type="button">
                 <div class="sp-circle-img">
                   ${a.photo
-                    ? `<img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" />`
-                    : `<span class="sp-circle-mono">${esc(a.name.slice(0, 1))}</span>`}
+                    ? `<img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="${idx < 6 ? 'eager' : 'lazy'}" />`
+                    : buildTazhibMedallion(a.name, a.medallionBg || '#25395e')}
                 </div>
                 <div class="sp-circle-name">${esc(a.name)}</div>
                 <div class="sp-circle-role">${esc(a.role)} • ${toFa(a.count)}</div>
@@ -376,9 +432,9 @@
       `);
     }
 
-    // Shelf 4: Poets (Circular Portraits & Calligraphy Medallions)
+    // Shelf 4: Poets (Illuminated Persian Tazhib Medallions for Classical Poets + Real Portraits for Contemporary!)
     if (f === 'all' || f === 'artists') {
-      const poets = (state.catalog.poets || []).slice(0, 16);
+      const poets = (state.catalog.poets || []).slice(0, 18);
       htmlParts.push(`
         <section class="sp-shelf">
           <div class="sp-shelf-head">
@@ -391,7 +447,7 @@
                 <div class="sp-circle-img">
                   ${p.photo
                     ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" />`
-                    : `<span class="sp-circle-mono">${esc(p.name.split(' ')[0])}</span>`}
+                    : buildTazhibMedallion(p.name, p.medallionBg || '#162c5e')}
                 </div>
                 <div class="sp-circle-name">${esc(p.name)}</div>
                 <div class="sp-circle-role">${toFa(p.count)} آواز</div>
@@ -494,9 +550,10 @@
     grid.innerHTML = modes.map((m) => {
       const cover = heroCoverForMode(m.id, used);
       const col = MODE_COLORS[m.id] || '#3a466e';
+      const cleanModeTitle = m.nameFa.replace(/^دستگاه |^آواز /, '').replace(/\s*\([^)]*\)/g, '').trim();
       return `
         <button class="sp-genre-tile" data-modeid="${esc(m.id)}" style="background:linear-gradient(135deg, ${col} 0%, #17171f 155%)" type="button">
-          <div class="sp-genre-name">${esc(m.nameFa.replace(/^دستگاه |^آواز /, ''))}</div>
+          <div class="sp-genre-name">${esc(cleanModeTitle)}</div>
           <div class="sp-genre-count">${toFa(m.count)} آواز</div>
           <img class="sp-genre-art" src="${esc(cover)}" alt="" loading="lazy" />
         </button>
@@ -541,7 +598,7 @@
         parts.push(`
           <button class="sp-lib-row" data-sartist="${esc(a.name)}" type="button">
             <div class="sp-lib-thumb round">
-              ${a.photo ? `<img src="${esc(a.photo)}" alt="" />` : `<span class="sp-circle-mono" style="font-size:22px">${esc(a.name[0])}</span>`}
+              ${a.photo ? `<img src="${esc(a.photo)}" alt="" />` : buildTazhibMedallion(a.name, a.medallionBg || '#25395e', 'sm')}
             </div>
             <div>
               <div class="sp-lib-row-title">${esc(a.name)}</div>
@@ -554,7 +611,7 @@
         parts.push(`
           <button class="sp-lib-row" data-spoet="${esc(p.name)}" type="button">
             <div class="sp-lib-thumb round">
-              ${p.photo ? `<img src="${esc(p.photo)}" alt="" />` : `<span class="sp-circle-mono" style="font-size:20px">${esc(p.name.split(' ')[0])}</span>`}
+              ${p.photo ? `<img src="${esc(p.photo)}" alt="" />` : buildTazhibMedallion(p.name, p.medallionBg || '#162c5e', 'sm')}
             </div>
             <div>
               <div class="sp-lib-row-title">${esc(p.name)}</div>
@@ -614,11 +671,15 @@
       .sort((a1, b1) => (b1.audioUrl ? 1 : 0) - (a1.audioUrl ? 1 : 0) || b1.num - a1.num);
     openCollection({
       title: a.name,
-      subtitle: `همنوازیِ ${a.role} با آواز محمدرضا شجریان در گنجینهٔ خنیاگران`,
-      kicker: a.role || 'هنرمند',
-      cover: a.photo || (list.length ? artOf(list[0]) : 'assets/logo.png'),
+      subtitle: a.isGroup
+        ? `آثار مشترک ${a.name} با آواز محمدرضا شجریان`
+        : `همنوازیِ ${a.role} با آواز محمدرضا شجریان در گنجینهٔ خنیاگران`,
+      kicker: a.isGroup ? 'گروه موسیقی' : (a.role || 'هنرمند'),
+      cover: a.photo || '',
+      useTazhib: !a.photo,
+      medallionBg: a.medallionBg || '#25395e',
       isRound: true,
-      color: '#5a4326',
+      color: a.medallionBg || '#5a4326',
       ids: list.map((r) => r.id),
     });
   }
@@ -631,10 +692,12 @@
     openCollection({
       title: p.name,
       subtitle: `اشعار ${p.name} با آواز محمدرضا شجریان`,
-      kicker: 'شاعر',
-      cover: p.photo || (list.length ? artOf(list[0]) : 'assets/logo.png'),
+      kicker: p.classical ? 'شاعرِ کلاسیک' : 'شاعر',
+      cover: p.photo || '',
+      useTazhib: !p.photo,
+      medallionBg: p.medallionBg || '#162c5e',
       isRound: true,
-      color: '#5e2c44',
+      color: p.medallionBg || '#5e2c44',
       ids: list.map((r) => r.id),
     });
   }
@@ -679,12 +742,15 @@
     coverBox.classList.toggle('is-round', !!cfg.isRound);
     if (cfg.isFavHero) {
       coverBox.innerHTML = `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#7a264d,#d9a441);font-size:74px;color:#fff">♥</div>`;
+    } else if (cfg.useTazhib) {
+      coverBox.innerHTML = buildTazhibMedallion(cfg.title, cfg.medallionBg || '#162c5e', 'lg');
     } else if (cfg.cover) {
       coverBox.innerHTML = `<img src="${esc(cfg.cover)}" alt="" style="object-position:${cfg.isRound ? 'center 22%' : 'center'}" />`;
     } else {
-      coverBox.innerHTML = `<span class="sp-circle-mono" style="font-size:48px">${esc(cfg.title.slice(0, 1))}</span>`;
+      coverBox.innerHTML = buildTazhibMedallion(cfg.title, '#162c5e', 'lg');
     }
 
+    cfg.audioOnly = false;
     renderCollectionTracks();
     syncBackButton();
   }
@@ -719,6 +785,17 @@
 
     const playable = tracks.filter((r) => !!r.audioUrl);
     $('colMetaCount').textContent = `${toFa(tracks.length)} اثر • ${toFa(playable.length)} پخش کامل`;
+
+    const audioBtn = $('colAudioOnlyBtn');
+    const hasMix = playable.length > 0 && playable.length < tracks.length;
+    audioBtn.classList.toggle('hidden', !hasMix);
+    audioBtn.classList.toggle('active', !!cfg.audioOnly);
+    audioBtn.onclick = () => {
+      haptic('selection');
+      cfg.audioOnly = !cfg.audioOnly;
+      renderCollectionTracks();
+    };
+    if (cfg.audioOnly) tracks = playable;
 
     $('colPlayAllBtn').onclick = () => {
       if (!playable.length) return showToast('هنوز فایل صوتی کامل در این مجموعه ثبت نشده');
@@ -863,7 +940,7 @@
         rows.push(`
           <button class="sp-lib-row" data-lart="${esc(a.name)}" type="button">
             <div class="sp-lib-thumb round">
-              ${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy" />` : `<span class="sp-circle-mono" style="font-size:22px">${esc(a.name[0])}</span>`}
+              ${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy" />` : buildTazhibMedallion(a.name, a.medallionBg || '#25395e', 'sm')}
             </div>
             <div>
               <div class="sp-lib-row-title">${esc(a.name)}</div>
@@ -1244,12 +1321,46 @@
       showToast(`پرش به بیت در ${fmtTime(state.playingReel.verseStartSec)}`);
     });
 
-    $('npSeekBar').addEventListener('click', (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    // Smooth Drag Scrubbing on Now Playing Seekbar (Native Spotify feel!)
+    const seekBar = $('npSeekBar');
+    let scrubbing = false;
+    const seekFromClientX = (clientX) => {
+      const rect = seekBar.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
       if (dur > 0) seekTo(pct * dur);
+    };
+    seekBar.addEventListener('pointerdown', (e) => {
+      scrubbing = true;
+      seekBar.setPointerCapture && seekBar.setPointerCapture(e.pointerId);
+      seekFromClientX(e.clientX);
     });
+    seekBar.addEventListener('pointermove', (e) => {
+      if (scrubbing) seekFromClientX(e.clientX);
+    });
+    const endScrub = () => { scrubbing = false; };
+    seekBar.addEventListener('pointerup', endScrub);
+    seekBar.addEventListener('pointercancel', endScrub);
+
+    // Horizontal Swipe Left/Right on Sticky Mini-Bar to Skip Next/Previous Track!
+    const miniBar = $('miniBar');
+    let mbStartX = 0, mbSwiped = false;
+    miniBar.addEventListener('pointerdown', (e) => {
+      mbStartX = e.clientX;
+      mbSwiped = false;
+    });
+    miniBar.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - mbStartX;
+      if (Math.abs(dx) > 54) {
+        mbSwiped = true;
+        haptic('light');
+        stepQueue(dx > 0 ? -1 : 1);
+        setTimeout(() => { mbSwiped = false; }, 120);
+      }
+    });
+    $('miniBarOpen').addEventListener('click', (e) => {
+      if (mbSwiped) e.stopImmediatePropagation();
+    }, true);
   }
 
   function shareReel(reel, prefix = '') {
@@ -1348,7 +1459,7 @@
   // ==================== BOOT ====================
   async function boot() {
     try {
-      const resp = await fetch('data/catalog.json?v=3.0');
+      const resp = await fetch('data/catalog.json?v=3.2');
       const data = await resp.json();
       state.catalog = data;
       state.reels = data.reels || [];

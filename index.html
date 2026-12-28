@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.0" />
+  <link rel="stylesheet" href="styles.css?v=3.2" />
 </head>
 <body>
   <div id="app" class="sp-app">
@@ -165,6 +165,7 @@
           <div class="sp-col-controls">
             <div class="sp-col-stats-side">
               <span id="colMetaCount" class="sp-col-meta-count"></span>
+              <button id="colAudioOnlyBtn" class="sp-audio-filter-chip" type="button">🎧 فقط پخش کامل</button>
             </div>
             <div class="sp-col-play-side">
               <button id="colShuffleBtn" class="sp-shuffle-btn" type="button" aria-label="پخش تصادفی">
@@ -362,6 +363,6 @@
   <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=3.0"></script>
+  <script src="app.js?v=3.2"></script>
 </body>
 </html>
