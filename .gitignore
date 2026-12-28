@@ -1,6 +1,0 @@
-scripts/
-README_DEPLOY.md
-data/telegram_links.json
-__pycache__/
-*.pyc
-.DS_Store
