@@ -3,432 +3,365 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#05060b" />
-  <title>خنیاگران — تالارِ زندهٔ آواز ایرانی</title>
+  <meta name="theme-color" content="#0e0e11" />
+  <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=2.1" />
+  <link rel="stylesheet" href="styles.css?v=3.0" />
 </head>
 <body>
-  <!-- 60fps Living Adaptive Aura + Gold-Leaf Motes + Silk Wave Engine -->
-  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
-  <div class="velvet-vignette" aria-hidden="true"></div>
-  <div class="film-grain" aria-hidden="true"></div>
+  <div id="app" class="sp-app">
 
-  <!-- Cinematic 1.1s Splash Entrance -->
-  <div id="splashOverlay" class="splash-overlay" aria-hidden="true">
-    <div class="splash-inner">
-      <svg class="splash-shamsa" viewBox="0 0 200 200" fill="none">
-        <defs>
-          <linearGradient id="goldGradSplash" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fff1c4"/>
-            <stop offset="50%" stop-color="#e3b963"/>
-            <stop offset="100%" stop-color="#9e7427"/>
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r="88" stroke="url(#goldGradSplash)" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.55"/>
-        <circle cx="100" cy="100" r="74" stroke="url(#goldGradSplash)" stroke-width="1" opacity="0.8"/>
-        <g stroke="url(#goldGradSplash)" stroke-width="0.9" opacity="0.85">
-          <polygon points="100,16 122,78 184,100 122,122 100,184 78,122 16,100 78,78"/>
-          <polygon points="100,16 122,78 184,100 122,122 100,184 78,122 16,100 78,78" transform="rotate(22.5 100 100)"/>
-          <polygon points="100,16 122,78 184,100 122,122 100,184 78,122 16,100 78,78" transform="rotate(45 100 100)"/>
-          <polygon points="100,16 122,78 184,100 122,122 100,184 78,122 16,100 78,78" transform="rotate(67.5 100 100)"/>
-        </g>
-      </svg>
-      <img class="splash-logo" src="assets/logo.png" alt="خنیاگران" />
-      <div class="splash-brand">خنیاگران</div>
-      <div class="splash-sub">تالارِ زندهٔ آواز ایرانی</div>
-    </div>
-  </div>
+    <!-- ================= TAB 1: HOME (خانه — Spotify Home) ================= -->
+    <main id="tab-home" class="sp-page active" aria-label="خانه">
+      <div id="homeAuraWash" class="sp-top-wash"></div>
 
-  <!-- Main App Shell -->
-  <div id="app" class="app-shell">
-
-    <!-- Whisper-Thin Floating Header (Zero Dashboard Boxes) -->
-    <header class="float-header">
-      <button id="brandHomeBtn" class="brand-lockup" type="button" aria-label="بازگشت به تالار">
-        <span class="brand-halo"><img src="assets/logo.png" alt="" /></span>
-        <span class="brand-text">
-          <span class="brand-name">خنیاگران</span>
-          <span id="brandContext" class="brand-context">تالارِ آواز ایرانی</span>
-        </span>
-      </button>
-
-      <div class="header-actions">
-        <button id="radioShuffleBtn" class="glass-orb-btn" type="button" title="پخش رادیویی" aria-label="پخش رادیویی">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
-            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
-            <circle cx="12" cy="12" r="2" fill="currentColor"/>
-            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
-            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
-          </svg>
+      <header class="sp-home-header">
+        <button id="homeAvatarBtn" class="sp-avatar-btn" type="button" aria-label="خنیاگران">
+          <img id="homeBrandAvatar" src="assets/logo.png" alt="خنیاگران" />
         </button>
-        <button id="openSpotlightBtn" class="glass-orb-btn" type="button" title="جستجو در گنجینه" aria-label="جستجو">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m20 20-3.6-3.6"/>
-          </svg>
-        </button>
+        <div id="homePills" class="sp-filter-pills" role="tablist">
+          <button class="sp-pill active" data-hf="all" type="button">همه</button>
+          <button class="sp-pill" data-hf="audio" type="button">پخش کامل</button>
+          <button class="sp-pill" data-hf="playlists" type="button">پلی‌لیست‌ها</button>
+          <button class="sp-pill" data-hf="artists" type="button">هنرمندان</button>
+        </div>
+      </header>
+
+      <div id="homeScroll" class="sp-scroll-area">
+        <!-- 2x3 Spotify Quick-Pick Grid -->
+        <section id="homeQuickGrid" class="sp-quick-grid"></section>
+
+        <!-- Dynamic Horizontal Shelves (Playlists, Latest, Artists, Fal Banner, Poets, Comparative) -->
+        <div id="homeShelves" class="sp-shelves"></div>
       </div>
-    </header>
-
-    <!-- ================= VIEW 1: 3D MEHRAB GALLERY (تالار) ================= -->
-    <main id="view-hall" class="view active" aria-label="تالار آواز">
-      <!-- Subtle Floating Mood Silk-Strip (Text only, no boxy pills) -->
-      <div class="mood-ribbon-wrap">
-        <div id="moodRibbon" class="mood-ribbon"></div>
-        <button id="clearScopeBtn" class="scope-clear-pill hidden" type="button">
-          <span id="scopeClearText"></span>
-          <span class="x-mark">×</span>
-        </button>
-      </div>
-
-      <!-- 3D Perspective Mehrab Arch Carousel -->
-      <section class="mehrab-stage-wrap">
-        <div id="mehrabStage" class="mehrab-stage" role="region" aria-label="گالری سه‌بعدی آوازها"></div>
-        <div class="swipe-arrows">
-          <button id="prevMehrabBtn" class="nav-chevron" type="button" aria-label="آواز قبلی">‹</button>
-          <button id="nextMehrabBtn" class="nav-chevron" type="button" aria-label="آواز بعدی">›</button>
-        </div>
-      </section>
-
-      <!-- Kinetic Persian Calligraphy & Whisper Controls -->
-      <section id="kineticStage" class="kinetic-stage">
-        <div id="kineticVerse" class="kinetic-verse"></div>
-        <div id="kineticMeta" class="kinetic-meta"></div>
-
-        <div class="stage-actions">
-          <button id="stageFavBtn" class="whisper-circle" type="button" aria-label="ذخیره در خلوت">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
-            </svg>
-          </button>
-
-          <button id="stagePlayBtn" class="golden-play-pill" type="button">
-            <span class="play-glow-dot"></span>
-            <span id="stagePlayLabel">شنیدن آواز</span>
-          </button>
-
-          <button id="stageInfoBtn" class="whisper-circle" type="button" aria-label="شناسنامه و آرشیو تطبیقی">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <path d="M4 7h16M4 12h12M4 17h8"/>
-            </svg>
-          </button>
-        </div>
-
-        <div id="stageProgressTrack" class="stage-counter">
-          <span id="stageIndexLabel">۱ از ۱۵۹</span>
-          <span class="counter-dot"></span>
-          <span id="stageAudioBadge">پخش کامل اثر</span>
-        </div>
-      </section>
     </main>
 
-    <!-- ================= VIEW 2: ASTROLABE RADIF (ردیف) ================= -->
-    <section id="view-radif" class="view" aria-label="نقشهٔ اسطرلابی ردیف">
-      <div class="astrolabe-layout">
-        <div class="astrolabe-stage" id="astrolabeStage">
-          <svg class="astrolabe-rings" viewBox="0 0 340 340" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="astroGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff0be" stop-opacity="0.9"/>
-                <stop offset="50%" stop-color="#d8aa4d" stop-opacity="0.55"/>
-                <stop offset="100%" stop-color="#8b6420" stop-opacity="0.25"/>
-              </linearGradient>
-            </defs>
-            <circle cx="170" cy="170" r="154" stroke="url(#astroGold)" stroke-width="0.9" stroke-dasharray="2 6"/>
-            <circle cx="170" cy="170" r="130" stroke="url(#astroGold)" stroke-width="1.1"/>
-            <circle cx="170" cy="170" r="88" stroke="url(#astroGold)" stroke-width="0.7" stroke-dasharray="4 4" opacity="0.6"/>
-            <polygon points="170,12 175,24 165,24" fill="#f3d485" opacity="0.95"/>
+    <!-- ================= TAB 2: SEARCH & RADIF (جستجو و ردیف) ================= -->
+    <section id="tab-search" class="sp-page" aria-label="جستجو و ردیف">
+      <div class="sp-search-sticky">
+        <h1 class="sp-page-title">جستجو و ردیف</h1>
+        <div class="sp-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
           </svg>
-          <div id="astrolabeWheel" class="astrolabe-wheel"></div>
-          <div class="astrolabe-core" id="astrolabeCore">
-            <div id="astroModeName" class="astro-core-name">دستگاه همایون</div>
-            <div id="astroModeCount" class="astro-core-count">۲۳ آواز</div>
-            <button id="astroPlayModeBtn" class="astro-core-play" type="button">▶ رادیو</button>
-          </div>
+          <input id="searchInput" type="search" placeholder="بیت، شاعر، نوازنده، دستگاه یا شماره (مثلاً ۱۵۰)…" autocomplete="off" />
+          <button id="searchClearBtn" class="sp-search-clear hidden" type="button" aria-label="پاک کردن">×</button>
         </div>
+      </div>
 
-        <div class="astrolabe-detail">
-          <p id="astroModeNote" class="astro-note"></p>
-          <div id="astroGushehs" class="astro-gushehs"></div>
-          <div class="astro-actions-row">
-            <button id="astroOpenGalleryBtn" class="silk-gold-btn" type="button">ورود به تالارِ این دستگاه</button>
-          </div>
-          <div id="astroSamples" class="astro-samples"></div>
+      <div class="sp-scroll-area">
+        <div id="searchResultsWrap" class="hidden"></div>
+        <div id="searchBrowseWrap">
+          <div class="sp-section-heading">مرور بر اساس ۱۳ دستگاه و آوازِ ردیف</div>
+          <div id="radifGenreGrid" class="sp-genre-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- ================= VIEW 3: TACTILE FAL SHAMSA (فال آواز) ================= -->
-    <section id="view-fal" class="view" aria-label="فال آواز">
-      <div class="fal-sanctuary">
-        <div id="falRitualState" class="fal-ritual">
-          <div class="fal-title-calli">فالِ آواز</div>
-          <p class="fal-hint">نیت کن و انگشتت را روی شمسه نگه دار…</p>
+    <!-- ================= TAB 3: LIBRARY (کتابخانه من) ================= -->
+    <section id="tab-library" class="sp-page" aria-label="کتابخانه من">
+      <div class="sp-lib-header">
+        <div class="sp-lib-top">
+          <div class="sp-lib-title-row">
+            <span class="sp-avatar-mini"><img src="assets/logo.png" alt="" /></span>
+            <h1 class="sp-page-title">کتابخانهٔ من</h1>
+          </div>
+          <span id="libStatsBadge" class="sp-lib-stat"></span>
+        </div>
+        <div id="libPills" class="sp-filter-pills">
+          <button class="sp-pill active" data-lf="all" type="button">همه</button>
+          <button class="sp-pill" data-lf="favs" type="button">پسندیده‌ها</button>
+          <button class="sp-pill" data-lf="recent" type="button">تازه‌شنیده‌ها</button>
+          <button class="sp-pill" data-lf="playlists" type="button">پلی‌لیست‌ها</button>
+          <button class="sp-pill" data-lf="artists" type="button">هنرمندان</button>
+        </div>
+      </div>
 
-          <button id="falSealBtn" class="fal-seal-btn" type="button" aria-label="گرفتن فال آواز">
-            <svg class="fal-seal-svg" viewBox="0 0 240 240" fill="none">
+      <div id="libraryBody" class="sp-scroll-area sp-lib-body"></div>
+    </section>
+
+    <!-- ================= TAB 4: FAL AVAZ (فال آواز) ================= -->
+    <section id="tab-fal" class="sp-page" aria-label="فال آواز">
+      <div class="sp-fal-wash"></div>
+      <div class="sp-scroll-area sp-fal-wrap">
+        <div id="falRitualBox" class="sp-fal-ritual">
+          <div class="sp-fal-kicker">هدیهٔ اختصاصی خنیاگران</div>
+          <div class="sp-fal-calli">فالِ آواز</div>
+          <p class="sp-fal-sub">در دل نیت کن و انگشتت را روی شمسه نگه دار…</p>
+
+          <button id="falSealBtn" class="sp-fal-seal" type="button" aria-label="گرفتن فال آواز">
+            <svg viewBox="0 0 240 240" fill="none">
               <defs>
-                <radialGradient id="sealAura" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#f5d482" stop-opacity="0.32"/>
-                  <stop offset="65%" stop-color="#d4a348" stop-opacity="0.08"/>
-                  <stop offset="100%" stop-color="#d4a348" stop-opacity="0"/>
+                <radialGradient id="falHaloG" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e2b555" stop-opacity="0.34"/>
+                  <stop offset="70%" stop-color="#e2b555" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#e2b555" stop-opacity="0"/>
                 </radialGradient>
               </defs>
-              <circle cx="120" cy="120" r="114" fill="url(#sealAura)"/>
-              <circle cx="120" cy="120" r="98" stroke="rgba(232,193,106,0.22)" stroke-width="1.2"/>
-              <circle id="falProgressRing" cx="120" cy="120" r="98" stroke="#f5d68a" stroke-width="3" stroke-linecap="round"
-                      stroke-dasharray="616" stroke-dashoffset="616" transform="rotate(-90 120 120)"/>
-              <g class="seal-star-outer" stroke="#e9c46a" stroke-width="1" opacity="0.82">
-                <polygon points="120,30 144,96 210,120 144,144 120,210 96,144 30,120 96,96"/>
-                <polygon points="120,30 144,96 210,120 144,144 120,210 96,144 30,120 96,96" transform="rotate(22.5 120 120)"/>
-                <polygon points="120,30 144,96 210,120 144,144 120,210 96,144 30,120 96,96" transform="rotate(45 120 120)"/>
-                <polygon points="120,30 144,96 210,120 144,144 120,210 96,144 30,120 96,96" transform="rotate(67.5 120 120)"/>
+              <circle cx="120" cy="120" r="114" fill="url(#falHaloG)"/>
+              <circle cx="120" cy="120" r="96" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <circle id="falRing" cx="120" cy="120" r="96" stroke="#e2b555" stroke-width="3.5" stroke-linecap="round"
+                      stroke-dasharray="603" stroke-dashoffset="603" transform="rotate(-90 120 120)"/>
+              <g class="sp-fal-star" stroke="#ecc774" stroke-width="1" opacity="0.82">
+                <polygon points="120,34 142,98 206,120 142,142 120,206 98,142 34,120 98,98"/>
+                <polygon points="120,34 142,98 206,120 142,142 120,206 98,142 34,120 98,98" transform="rotate(22.5 120 120)"/>
+                <polygon points="120,34 142,98 206,120 142,142 120,206 98,142 34,120 98,98" transform="rotate(45 120 120)"/>
+                <polygon points="120,34 142,98 206,120 142,142 120,206 98,142 34,120 98,98" transform="rotate(67.5 120 120)"/>
               </g>
-              <circle cx="120" cy="120" r="46" fill="rgba(12,15,24,0.86)" stroke="#f0cd7d" stroke-width="1.1"/>
+              <circle cx="120" cy="120" r="46" fill="#141419" stroke="#e2b555" stroke-width="1.2"/>
             </svg>
-            <span class="fal-seal-label">نیت کن</span>
+            <span class="sp-fal-seal-txt">نیت کن</span>
           </button>
         </div>
 
-        <div id="falRevealState" class="fal-reveal hidden">
-          <div class="fal-reveal-arch">
-            <img id="falCoverImg" src="" alt="" />
-            <div class="fal-arch-scrim"></div>
-            <div class="fal-arch-badge" id="falModeBadge">حافظ • همایون</div>
-          </div>
-          <div id="falVerseLines" class="fal-verse-lines"></div>
-          <div id="falWorkMeta" class="fal-work-meta"></div>
-          <div class="fal-reveal-actions">
-            <button id="falListenBtn" class="golden-play-pill" type="button">
-              <span class="play-glow-dot"></span>
-              <span>شنیدن این فال</span>
-            </button>
-            <button id="falShareBtn" class="whisper-circle" type="button" title="ارسال فال" aria-label="ارسال فال">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
-                <polyline points="16 6 12 2 8 6"/>
-                <line x1="12" y1="2" x2="12" y2="15"/>
-              </svg>
-            </button>
-            <button id="falRetryBtn" class="whisper-circle" type="button" title="نیت دوباره" aria-label="نیت دوباره">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                <path d="M3 3v5h5"/>
-              </svg>
-            </button>
+        <div id="falResultBox" class="sp-fal-result hidden">
+          <div class="sp-fal-card">
+            <img id="falCoverImg" class="sp-fal-art" src="" alt="" />
+            <div id="falBadge" class="sp-fal-badge"></div>
+            <div id="falVerse" class="sp-fal-verse"></div>
+            <div id="falMeta" class="sp-fal-meta"></div>
+            <div class="sp-fal-actions">
+              <button id="falPlayBtn" class="sp-gold-btn" type="button">▶ شنیدن مستقیم از بیت</button>
+              <div class="sp-fal-sub-actions">
+                <button id="falShareBtn" class="sp-ghost-btn" type="button">📤 اشتراک فال</button>
+                <button id="falAgainBtn" class="sp-ghost-btn" type="button">↻ نیت دوباره</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= VIEW 4: KHALVAT / SANCTUARY (خلوت من + هنرمندان) ================= -->
-    <section id="view-khalvat" class="view" aria-label="خلوت من">
-      <div class="khalvat-wrap">
-        <div class="khalvat-tabs" role="tablist">
-          <button class="k-tab active" data-ktab="favs" type="button">نشان‌شده‌ها</button>
-          <button class="k-tab" data-ktab="poets" type="button">شاعران</button>
-          <button class="k-tab" data-ktab="artists" type="button">نوازندگان</button>
-        </div>
-
-        <div id="khalvatFavsPane" class="k-pane active">
-          <div id="favsHeaderRow" class="favs-head hidden">
-            <span id="favsCountLabel" class="favs-count"></span>
-            <button id="playFavRadioBtn" class="silk-gold-btn sm" type="button">▶ رادیوی خلوت من</button>
+    <!-- ================= COLLECTION / PLAYLIST / ARTIST / MODE DETAIL VIEW ================= -->
+    <section id="collectionView" class="sp-collection hidden" aria-label="فهرست آثار">
+      <div id="colScroll" class="sp-scroll-area sp-col-scroll">
+        <div id="colHero" class="sp-col-hero">
+          <div class="sp-col-topbar">
+            <button id="colBackBtn" class="sp-icon-circle" type="button" aria-label="بازگشت">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <span id="colStickyTitle" class="sp-col-kicker"></span>
+            <button id="colShareBtn" class="sp-icon-circle" type="button" aria-label="اشتراک">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+              </svg>
+            </button>
           </div>
-          <div id="favsList" class="k-arch-grid"></div>
-          <div id="favsEmpty" class="k-empty hidden">
-            <div class="k-empty-glyph">✦</div>
-            <div class="k-empty-title">خلوتِ تو هنوز آرام و خالی است</div>
-            <p class="k-empty-sub">هر آوازی که به دلت نشست، با لمس قلب در تالار یا پلیر اینجا ذخیره می‌شود.</p>
+
+          <div class="sp-col-art-wrap">
+            <div id="colCoverBox" class="sp-col-cover-box">
+              <img id="colCoverImg" src="" alt="" />
+            </div>
+          </div>
+
+          <h2 id="colTitle" class="sp-col-title"></h2>
+          <p id="colSubtitle" class="sp-col-sub"></p>
+
+          <div id="colGushehRow" class="sp-gusheh-row hidden"></div>
+
+          <div class="sp-col-controls">
+            <div class="sp-col-stats-side">
+              <span id="colMetaCount" class="sp-col-meta-count"></span>
+            </div>
+            <div class="sp-col-play-side">
+              <button id="colShuffleBtn" class="sp-shuffle-btn" type="button" aria-label="پخش تصادفی">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                  <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                  <line x1="4" y1="4" x2="9" y2="9"/>
+                </svg>
+              </button>
+              <button id="colPlayAllBtn" class="sp-play-fab" type="button" aria-label="پخش همه">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div id="khalvatPoetsPane" class="k-pane">
-          <div id="poetsCloud" class="calli-constellation"></div>
-        </div>
-
-        <div id="khalvatArtistsPane" class="k-pane">
-          <div id="artistsCloud" class="masters-silk-list"></div>
-        </div>
+        <div id="colTrackList" class="sp-track-list"></div>
       </div>
     </section>
 
-    <!-- Floating Now-Playing Pill (Appears softly above dock when audio plays) -->
-    <div id="miniOrb" class="mini-orb hidden" role="region" aria-label="در حال پخش">
-      <button id="miniOrbOpen" class="mini-orb-main" type="button">
-        <span class="mini-orb-disc"><img id="miniOrbImg" src="" alt="" /></span>
-        <span class="mini-orb-text">
-          <span id="miniOrbVerse" class="mini-orb-verse"></span>
-          <span id="miniOrbSub" class="mini-orb-sub"></span>
-        </span>
-      </button>
-      <button id="miniOrbToggle" class="mini-orb-play" type="button" aria-label="پخش یا توقف">❚❚</button>
+    <!-- ================= STICKY SPOTIFY MINI-PLAYER BAR ================= -->
+    <div id="miniBar" class="sp-mini-bar hidden" role="region" aria-label="در حال پخش">
+      <div id="miniBarOpen" class="sp-mini-main">
+        <img id="miniBarArt" class="sp-mini-art" src="" alt="" />
+        <div class="sp-mini-info">
+          <div id="miniBarTitle" class="sp-mini-title"></div>
+          <div id="miniBarSub" class="sp-mini-sub"></div>
+        </div>
+      </div>
+      <div class="sp-mini-btns">
+        <button id="miniBarFav" class="sp-mini-icon" type="button" aria-label="پسندیدن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
+          </svg>
+        </button>
+        <button id="miniBarPlay" class="sp-mini-icon play" type="button" aria-label="پخش یا توقف">▶</button>
+      </div>
+      <div class="sp-mini-progress-track"><div id="miniBarProgress" class="sp-mini-progress-fill"></div></div>
     </div>
 
-    <!-- Floating Translucent Glass Pill Dock (4 Pure Destinations) -->
-    <nav class="glass-dock" aria-label="ناوبری اصلی">
-      <button class="dock-btn active" data-view="hall" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 20V11a7 7 0 0 1 14 0v9"/>
-          <path d="M3 20h18"/>
-          <path d="M9 20v-5a3 3 0 0 1 6 0v5"/>
+    <!-- ================= SPOTIFY BOTTOM NAVIGATION BAR ================= -->
+    <nav class="sp-bottom-nav" aria-label="منوی اصلی">
+      <button class="sp-nav-btn active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/>
         </svg>
-        <span>تالار</span>
+        <span>خانه</span>
       </button>
-      <button class="dock-btn" data-view="radif" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+      <button class="sp-nav-btn" data-tab="search" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
         </svg>
-        <span>ردیف</span>
+        <span>جستجو و ردیف</span>
       </button>
-      <button class="dock-btn" data-view="fal" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round">
+      <button class="sp-nav-btn" data-tab="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19V5"/><path d="M9 19V5"/><path d="m14 5 6 14"/>
+        </svg>
+        <span>کتابخانه</span>
+      </button>
+      <button class="sp-nav-btn" data-tab="fal" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
           <polygon points="12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2"/>
         </svg>
-        <span>فال</span>
-      </button>
-      <button class="dock-btn" data-view="khalvat" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
-        </svg>
-        <span>خلوت</span>
+        <span>فال آواز</span>
       </button>
     </nav>
   </div>
 
-  <!-- ================= FULL-SCREEN LIVING SHAMSA PLAYER ================= -->
-  <div id="playerOverlay" class="player-overlay hidden" role="dialog" aria-modal="true" aria-label="پخش‌کننده آواز">
-    <div class="player-top-bar">
-      <button id="playerCloseBtn" class="glass-orb-btn" type="button" aria-label="بستن پخش‌کننده">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ================= FULL-SCREEN SPOTIFY NOW PLAYING + LYRICS & CREDITS ================= -->
+  <div id="nowPlaying" class="sp-now-playing hidden" role="dialog" aria-modal="true" aria-label="در حال پخش">
+    <div id="npBgGrad" class="sp-np-bg"></div>
+
+    <div class="sp-np-topbar">
+      <button id="npCloseBtn" class="sp-np-topbtn" type="button" aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
-      <div class="player-top-meta">
-        <span id="playerModeLabel" class="player-mode-tag">دستگاه همایون</span>
-        <span id="playerIdTag" class="player-id-tag">AV-150</span>
+      <div class="sp-np-source">
+        <span class="sp-np-from">در حال پخش از</span>
+        <span id="npContextName" class="sp-np-ctx">گنجینهٔ خنیاگران</span>
       </div>
-      <button id="playerFavBtn" class="glass-orb-btn" type="button" aria-label="نشان کردن">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
+      <button id="npShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
+          <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
         </svg>
       </button>
     </div>
 
-    <div class="player-scroll-body">
-      <!-- Living Rotating Shamsa Medallion + Radial Silk Visualizer -->
-      <div class="shamsa-player-stage" id="shamsaPlayerStage">
-        <canvas id="playerWaveCanvas" width="320" height="320" aria-hidden="true"></canvas>
-        <svg class="shamsa-orbit outer" viewBox="0 0 280 280" fill="none" aria-hidden="true">
-          <circle cx="140" cy="140" r="134" stroke="rgba(236,197,108,0.28)" stroke-width="0.9" stroke-dasharray="3 7"/>
-          <g stroke="rgba(236,197,108,0.36)" stroke-width="0.85">
-            <polygon points="140,12 156,124 268,140 156,156 140,268 124,156 12,140 124,124"/>
-            <polygon points="140,12 156,124 268,140 156,156 140,268 124,156 12,140 124,124" transform="rotate(45 140 140)"/>
-          </g>
-        </svg>
-        <svg class="shamsa-orbit inner" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-          <circle cx="120" cy="120" r="106" stroke="rgba(246,216,138,0.45)" stroke-width="1" stroke-dasharray="14 6"/>
-        </svg>
-        <div class="shamsa-medallion">
-          <img id="playerCoverImg" src="" alt="" />
+    <div id="npScroll" class="sp-np-scroll">
+      <!-- Square Spotify Album Artwork -->
+      <div class="sp-np-art-stage">
+        <div id="npArtFrame" class="sp-np-art-frame">
+          <img id="npArtImg" src="" alt="" />
         </div>
       </div>
 
-      <!-- Kinetic Full Verse -->
-      <div id="playerVerseBlock" class="player-verse-block"></div>
-      <div id="playerPoetLine" class="player-poet-line"></div>
+      <!-- Title & Favorite Row -->
+      <div class="sp-np-title-row">
+        <div class="sp-np-titles">
+          <div id="npTitle" class="sp-np-title"></div>
+          <div id="npSubtitle" class="sp-np-sub"></div>
+        </div>
+        <button id="npFavBtn" class="sp-np-fav" type="button" aria-label="پسندیدن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
+          </svg>
+        </button>
+      </div>
 
-      <!-- Audio Timeline & Golden Verse Beacon -->
-      <div id="playerAudioArea" class="player-audio-area">
-        <div class="timeline-wrap">
-          <div id="timelineBar" class="timeline-bar" role="slider" aria-label="زمان پخش">
-            <div id="timelineFill" class="timeline-fill"></div>
-            <div id="timelineVerseBeacon" class="timeline-beacon hidden" title="محل خوانش بیت"></div>
-            <div id="timelineThumb" class="timeline-thumb"></div>
+      <!-- Audio Seekbar + Golden Verse Beacon + Spotify Transport -->
+      <div id="npAudioControls" class="sp-np-controls">
+        <div id="npSeekBar" class="sp-seek-bar" role="slider" aria-label="زمان پخش">
+          <div class="sp-seek-track">
+            <div id="npSeekFill" class="sp-seek-fill"></div>
           </div>
-          <div class="timeline-times">
-            <span id="timeCurrent">۰:۰۰</span>
-            <span id="audioStatusMsg" class="audio-status-msg"></span>
-            <span id="timeTotal">۰:۰۰</span>
-          </div>
+          <div id="npVerseBeacon" class="sp-verse-beacon hidden" title="محل خوانش بیت"></div>
+          <div id="npSeekThumb" class="sp-seek-thumb"></div>
+        </div>
+        <div class="sp-seek-times">
+          <span id="npTimeCur">۰:۰۰</span>
+          <span id="npStatusTxt" class="sp-np-status"></span>
+          <span id="npTimeDur">۰:۰۰</span>
         </div>
 
-        <div class="verse-jump-row">
-          <button id="jumpVerseBtn" class="verse-jump-btn hidden" type="button">
+        <div class="sp-transport">
+          <button id="npShuffleBtn" class="sp-tr-btn sm" type="button" aria-label="تصادفی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+          <button id="npPrevBtn" class="sp-tr-btn" type="button" aria-label="قبلی">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="npPlayBtn" class="sp-tr-play" type="button" aria-label="پخش یا توقف">
+            <span id="npPlayIcon">▶</span>
+          </button>
+          <button id="npNextBtn" class="sp-tr-btn" type="button" aria-label="بعدی">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+          <button id="npRepeatBtn" class="sp-tr-btn sm" type="button" aria-label="تکرار">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sp-np-extras-row">
+          <button id="npJumpVerseBtn" class="sp-verse-jump hidden" type="button">
             <span>📍 پرش به بیت</span>
-            <span id="jumpVerseTime"></span>
+            <span id="npJumpVerseTime"></span>
           </button>
-        </div>
-
-        <div class="transport-row">
-          <button id="prevTrackBtn" class="transport-btn" type="button" aria-label="اثر قبلی">⏮</button>
-          <button id="seekBackBtn" class="transport-btn sm" type="button" aria-label="۱۵ ثانیه عقب">۱۵-</button>
-          <button id="playPauseBtn" class="transport-play-orb" type="button" aria-label="پخش یا توقف">
-            <span id="playPauseIcon">▶</span>
-          </button>
-          <button id="seekFwdBtn" class="transport-btn sm" type="button" aria-label="۱۵ ثانیه جلو">۱۵+</button>
-          <button id="nextTrackBtn" class="transport-btn" type="button" aria-label="اثر بعدی">⏭</button>
+          <button id="npChannelBtn" class="sp-channel-pill" type="button">🎬 تماشای ریلز در کانال</button>
         </div>
       </div>
 
-      <div id="playerNoAudioBox" class="no-audio-note hidden">
-        <span>نسخهٔ صوتی کامل این اجرا در حال تکمیل در آرشیو است.</span>
+      <div id="npNoAudioBox" class="sp-no-audio hidden">
+        <span>صوت کامل این اجرا در حال تکمیل در آرشیو است؛ می‌توانی ریلز آن را در کانال ببینی.</span>
+        <button id="npChannelBtnAlt" class="sp-gold-btn sm" type="button">🎬 تماشای ریلز در کانال</button>
       </div>
 
-      <!-- Silk Info & Comparative Archive Section -->
-      <div class="player-details-silk">
-        <div class="silk-divider"><span>شناسنامهٔ اثر</span></div>
-        <div id="playerSpecs" class="player-specs"></div>
-
-        <div id="comparativeBlock" class="comparative-block hidden">
-          <div class="silk-divider"><span>آرشیو تطبیقی (همین بیت در اجرایی دیگر)</span></div>
-          <div id="comparativeList" class="comparative-list"></div>
+      <!-- SPOTIFY LYRICS CARD (Colored dynamically from album art, large IranNastaliq!) -->
+      <div id="npLyricsCard" class="sp-lyrics-card">
+        <div class="sp-card-head">
+          <span>متن شعر</span>
+          <button id="npShareLyricsBtn" class="sp-card-chip" type="button">اشتراک شعر</button>
         </div>
+        <div id="npLyricsBody" class="sp-lyrics-body"></div>
+        <div id="npLyricsPoet" class="sp-lyrics-poet"></div>
+      </div>
 
-        <div class="player-links-row">
-          <button id="openChannelBtn" class="silk-link-btn" type="button">🎬 تماشای ریلز در کانال</button>
-          <button id="shareReelBtn" class="silk-link-btn" type="button">📤 اشتراک اثر</button>
-        </div>
+      <!-- SPOTIFY CREDITS & ARTISTS CARD -->
+      <div class="sp-credits-card">
+        <div class="sp-card-head"><span>شناسنامه و همنوازان</span></div>
+        <div id="npCreditsList" class="sp-credits-list"></div>
+        <div id="npArtistChips" class="sp-credit-artists"></div>
+      </div>
+
+      <!-- COMPARATIVE ARCHIVE CARD (If same verse exists in another performance) -->
+      <div id="npCompCard" class="sp-credits-card hidden">
+        <div class="sp-card-head"><span>آرشیو تطبیقی • همین بیت در اجرایی دیگر</span></div>
+        <div id="npCompList" class="sp-comp-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- ================= GLASS SPOTLIGHT SEARCH OVERLAY ================= -->
-  <div id="spotlightOverlay" class="spotlight-overlay hidden" role="dialog" aria-modal="true" aria-label="جستجو در گنجینه">
-    <div class="spotlight-header">
-      <div class="spotlight-input-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
-        </svg>
-        <input id="spotlightInput" type="search" placeholder="جستجوی بیت، شاعر، نوازنده، دستگاه یا شماره (مثلاً ۱۵۰)…" autocomplete="off" />
-        <button id="spotlightClearBtn" class="spot-clear hidden" type="button">×</button>
-      </div>
-      <button id="spotlightCloseBtn" class="spot-cancel" type="button">بستن</button>
-    </div>
+  <!-- Toast -->
+  <div id="toast" class="sp-toast hidden" role="status" aria-live="polite"></div>
 
-    <div class="spotlight-quick-filters" id="spotlightFilters">
-      <button class="spot-chip active" data-sf="all" type="button">همه</button>
-      <button class="spot-chip" data-sf="audio" type="button">🎧 با پخش کامل</button>
-      <button class="spot-chip" data-sf="love" type="button">عاشقانه</button>
-      <button class="spot-chip" data-sf="night" type="button">شبانه</button>
-      <button class="spot-chip" data-sf="sorrow" type="button">سوگ و حزن</button>
-      <button class="spot-chip" data-sf="epic" type="button">حماسی</button>
-    </div>
-
-    <div id="spotlightMeta" class="spotlight-meta"></div>
-    <div id="spotlightResults" class="spotlight-results"></div>
-  </div>
-
-  <!-- Whisper Toast -->
-  <div id="toast" class="whisper-toast hidden" role="status" aria-live="polite"></div>
-
-  <!-- Native HTML5 Audio Element (No crossOrigin attribute so Archive.org streams never block) -->
+  <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=2.1"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 </html>

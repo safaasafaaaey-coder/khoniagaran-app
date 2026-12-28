@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KHONIAGARAN — Living Motion-Graphic Telegram Mini App Engine (v2.0)
+   KHONIAGARAN — Spotify-Inspired Persian Classical Music Engine (v3.0)
    ========================================================================== */
 (() => {
   'use strict';
@@ -9,13 +9,12 @@
     try {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor('#05060b');
-      tg.setBackgroundColor('#05060b');
-      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      tg.setHeaderColor('#0e0e11');
+      tg.setBackgroundColor('#0e0e11');
     } catch (_) {}
   }
 
-  // ==================== UTILITIES ====================
+  // ==================== HELPERS ====================
   const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
   const toFa = (v) => String(v ?? '').replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
   const normDigits = (s) =>
@@ -39,22 +38,22 @@
     return toFa(`${m}:${r < 10 ? '0' : ''}${r}`);
   };
 
-  const haptic = (kind = 'selection') => {
-    try {
-      const h = tg && tg.HapticFeedback;
-      if (!h) return;
-      if (kind === 'selection') h.selectionChanged();
-      else if (kind === 'light' || kind === 'medium' || kind === 'heavy') h.impactOccurred(kind);
-      else if (kind === 'success') h.notificationOccurred('success');
-    } catch (_) {}
-  };
-
   const esc = (s) =>
     String(s ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+
+  const haptic = (kind = 'selection') => {
+    try {
+      const h = tg && tg.HapticFeedback;
+      if (!h) return;
+      if (kind === 'selection') h.selectionChanged();
+      else if (kind === 'success') h.notificationOccurred('success');
+      else h.impactOccurred(kind);
+    } catch (_) {}
+  };
 
   const $ = (id) => document.getElementById(id);
 
@@ -64,305 +63,139 @@
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
   };
 
-  // ==================== SIGNATURE MODE PALETTES ====================
-  const MODE_AURA = {
-    shour: [[34, 62, 138], [218, 174, 86]],
-    abuata: [[92, 54, 138], [226, 168, 92]],
-    bayat_tork: [[36, 114, 128], [240, 198, 108]],
-    afshari: [[138, 44, 68], [226, 172, 92]],
-    dashti: [[42, 94, 112], [214, 178, 112]],
-    bayat_kord: [[126, 62, 42], [234, 186, 94]],
-    mahour: [[164, 108, 36], [248, 214, 126]],
-    homayoun: [[118, 38, 86], [236, 192, 98]],
-    bayat_esfahan: [[28, 118, 136], [232, 188, 102]],
-    segah: [[68, 52, 146], [222, 182, 104]],
-    chahargah: [[154, 52, 46], [246, 198, 96]],
-    nava: [[44, 88, 98], [214, 182, 116]],
-    rast_panjgah: [[122, 84, 38], [242, 206, 118]],
+  // Authentic Spotify Genre Tile Jewel Colors for the 13 Modes of Persian Radif
+  const MODE_COLORS = {
+    homayoun: '#8d244d',
+    bayat_tork: '#1d6f7a',
+    dashti: '#275d73',
+    shour: '#25438a',
+    mahour: '#b56e1e',
+    chahargah: '#a3312b',
+    segah: '#50348c',
+    afshari: '#7d243b',
+    bayat_esfahan: '#176e75',
+    nava: '#2c5e63',
+    abuata: '#653585',
+    bayat_kord: '#874124',
+    rast_panjgah: '#8a5f1d',
   };
 
-  const SHORT_MODE_NAME = {
-    shour: 'شور',
-    abuata: 'ابوعطا',
-    bayat_tork: 'بیات ترک',
-    afshari: 'افشاری',
-    dashti: 'دشتی',
-    bayat_kord: 'بیات کرد',
-    mahour: 'ماهور',
-    homayoun: 'همایون',
-    bayat_esfahan: 'اصفهان',
-    segah: 'سه‌گاه',
-    chahargah: 'چهارگاه',
-    nava: 'نوا',
-    rast_panjgah: 'راست‌پنجگاه',
+  // Iconic preferred album art keyword per Radif mode so every genre tile is unique!
+  const MODE_HERO_PREF = {
+    homayoun: 'بیداد',
+    dastgah_nava: 'نوا',
+    nava: 'چهره به چهره',
+    dashti: 'گنبد مینا',
+    shour: 'آتش زمانه',
+    bayat_tork: 'آستان جانان',
+    afshari: 'فریاد',
+    chahargah: 'دستان',
+    segah: 'عهد شباب',
+    bayat_kord: 'مسند خورشید',
+    mahour: 'صبوحی',
+    abuata: 'عشق داند',
+    bayat_esfahan: 'آیینه',
+    rast_panjgah: 'راست',
   };
 
-  const MOODS = [
-    { id: 'all', label: 'همهٔ گنجینه' },
-    { id: 'audio', label: 'پخش کامل' },
-    { id: 'night', label: 'شبانه' },
-    { id: 'love', label: 'عاشقانه' },
-    { id: 'sorrow', label: 'سوگ و حزن' },
-    { id: 'epic', label: 'حماسی' },
-    { id: 'hope', label: 'امید و صبح' },
-  ];
-
-  // ==================== APP STATE ====================
+  function heroCoverForMode(modeId, usedCovers = null) {
+    const pref = MODE_HERO_PREF[modeId];
+    const modeReels = state.reels.filter((r) => (r.dastgahs || []).includes(modeId));
+    if (pref) {
+      const hit = modeReels.find((r) => (r.album || '').includes(pref) || (r.trackTitle || '').includes(pref));
+      if (hit && (!usedCovers || !usedCovers.has(artOf(hit)))) {
+        if (usedCovers) usedCovers.add(artOf(hit));
+        return artOf(hit);
+      }
+    }
+    // Prefer non-Golha studio/archive album covers that haven't been used yet
+    for (const r of modeReels) {
+      const c = artOf(r);
+      if (usedCovers && usedCovers.has(c)) continue;
+      if (c.includes('alb_it_') || (c.includes('alb_ia_') && !(r.album || '').includes('گل‌های تازه'))) {
+        if (usedCovers) usedCovers.add(c);
+        return c;
+      }
+    }
+    for (const r of modeReels) {
+      const c = artOf(r);
+      if (!usedCovers || !usedCovers.has(c)) {
+        if (usedCovers) usedCovers.add(c);
+        return c;
+      }
+    }
+    return modeReels.length ? artOf(modeReels[0]) : 'assets/logo.png';
+  }
   const state = {
     catalog: null,
     reels: [],
     byId: new Map(),
     radifMap: new Map(),
-    view: 'hall',
-    mood: 'all',
-    customScope: null, // { label, ids }
-    hallList: [],
-    hallIdx: 0,
+    artistMap: new Map(),
+    poetMap: new Map(),
+    tab: 'home',
+    homeFilter: 'all',
+    libFilter: 'all',
+    collection: null, // { title, subtitle, kicker, cover, isRound, color, ids, modeObj, activeGusheh }
     favs: new Set(),
-    astroIdx: 7, // Homayoun default
-    astroDeg: 0,
-    falReel: null,
+    recent: [], // array of reel IDs (most recent first)
     // Player
-    playerOpen: false,
-    spotlightOpen: false,
-    spotFilter: 'all',
+    npOpen: false,
     playingReel: null,
+    contextName: 'گنجینهٔ خنیاگران',
     queue: [],
-    queueIdx: -1,
     isPlaying: false,
+    shuffle: false,
+    repeat: false,
     pendingSeek: null,
-    vortexMode: false,
+    falReel: null,
   };
 
-  // ==================== 60FPS LIVING AMBIENT CANVAS ENGINE ====================
-  const ambient = (() => {
-    const canvas = $('ambientCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    let w = 0, h = 0, dpr = 1;
-    const cur = { r1: 34, g1: 68, b1: 138, r2: 218, g2: 174, b2: 86 };
-    const tgt = { r1: 34, g1: 68, b1: 138, r2: 218, g2: 174, b2: 86 };
-    const motes = [];
-    const MOTE_COUNT = 34;
+  const artOf = (r) => (r && (r.albumCover || r.cover)) || 'assets/logo.png';
+  const auraCss = (r, alpha = 1) => {
+    const a = (r && r.aura) || [72, 54, 38];
+    return `rgba(${a[0]}, ${a[1]}, ${a[2]}, ${alpha})`;
+  };
+  const modeNameOf = (r) => {
+    if (!r || !r.dastgahs || !r.dastgahs.length) return 'آواز ایرانی';
+    const m = state.radifMap.get(r.dastgahs[0]);
+    return m ? m.nameFa : r.dastgahs[0];
+  };
+  const shortInst = (raw) =>
+    String(raw || '')
+      .split(/[،,؛;]/)
+      .slice(0, 2)
+      .join('، ')
+      .trim();
 
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+  // ==================== PERSISTENCE (Telegram CloudStorage + localStorage) ====================
+  const FAV_KEY = 'khoniagaran_favs_v3';
+  const REC_KEY = 'khoniagaran_recent_v3';
 
-    function initMotes() {
-      motes.length = 0;
-      for (let i = 0; i < MOTE_COUNT; i++) {
-        motes.push({
-          x: Math.random() * (w || 400),
-          y: Math.random() * (h || 800),
-          r: 0.7 + Math.random() * 1.9,
-          vy: 0.14 + Math.random() * 0.34,
-          vx: (Math.random() - 0.5) * 0.16,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.18 + Math.random() * 0.55,
-        });
-      }
-    }
-
-    function setPalette(p1, p2) {
-      if (Array.isArray(p1) && p1.length === 3) {
-        tgt.r1 = p1[0]; tgt.g1 = p1[1]; tgt.b1 = p1[2];
-      }
-      if (Array.isArray(p2) && p2.length === 3) {
-        tgt.r2 = p2[0]; tgt.g2 = p2[1]; tgt.b2 = p2[2];
-      }
-    }
-
-    let cssTick = 0;
-    function frame(ts) {
-      const t = ts * 0.001;
-      const lerp = 0.042;
-      cur.r1 += (tgt.r1 - cur.r1) * lerp;
-      cur.g1 += (tgt.g1 - cur.g1) * lerp;
-      cur.b1 += (tgt.b1 - cur.b1) * lerp;
-      cur.r2 += (tgt.r2 - cur.r2) * lerp;
-      cur.g2 += (tgt.g2 - cur.g2) * lerp;
-      cur.b2 += (tgt.b2 - cur.b2) * lerp;
-
-      if ((++cssTick & 7) === 0) {
-        const rs = document.documentElement.style;
-        rs.setProperty('--aura-r', String(Math.round(cur.r1)));
-        rs.setProperty('--aura-g', String(Math.round(cur.g1)));
-        rs.setProperty('--aura-b', String(Math.round(cur.b1)));
-        rs.setProperty('--aura2-r', String(Math.round(cur.r2)));
-        rs.setProperty('--aura2-g', String(Math.round(cur.g2)));
-        rs.setProperty('--aura2-b', String(Math.round(cur.b2)));
-      }
-
-      // Base velvet obsidian
-      ctx.fillStyle = '#05060b';
-      ctx.fillRect(0, 0, w, h);
-
-      // Nebula 1 — Adaptive primary jewel glow behind Mehrab
-      const cx1 = w * (0.5 + Math.sin(t * 0.27) * 0.12);
-      const cy1 = h * (0.36 + Math.cos(t * 0.21) * 0.05);
-      const rad1 = Math.max(w, h) * 0.62;
-      const g1 = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, rad1);
-      g1.addColorStop(0, `rgba(${cur.r1 | 0},${cur.g1 | 0},${cur.b1 | 0},0.46)`);
-      g1.addColorStop(0.5, `rgba(${cur.r1 | 0},${cur.g1 | 0},${cur.b1 | 0},0.14)`);
-      g1.addColorStop(1, 'rgba(5,6,11,0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
-
-      // Nebula 2 — Secondary warm golden-amber counterweight
-      const cx2 = w * (0.5 - Math.cos(t * 0.23) * 0.22);
-      const cy2 = h * (0.72 + Math.sin(t * 0.19) * 0.06);
-      const rad2 = Math.max(w, h) * 0.52;
-      const g2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rad2);
-      g2.addColorStop(0, `rgba(${cur.r2 | 0},${cur.g2 | 0},${cur.b2 | 0},0.22)`);
-      g2.addColorStop(0.55, `rgba(${cur.r2 | 0},${cur.g2 | 0},${cur.b2 | 0},0.05)`);
-      g2.addColorStop(1, 'rgba(5,6,11,0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
-
-      // Living silk golden sound-wave ribbon along horizon when audio plays
-      if (state.isPlaying && !state.playerOpen) {
-        const baseY = h * 0.78;
-        ctx.save();
-        for (let layer = 0; layer < 2; layer++) {
-          ctx.beginPath();
-          const amp = layer === 0 ? 11 : 7;
-          const freq = layer === 0 ? 0.011 : 0.017;
-          const speed = layer === 0 ? 1.8 : -1.3;
-          for (let x = 0; x <= w; x += 12) {
-            const env = Math.sin((x / w) * Math.PI);
-            const y = baseY + Math.sin(x * freq + t * speed) * amp * env + Math.cos(x * 0.006 - t * 0.9) * 5 * env;
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = layer === 0 ? 'rgba(246, 212, 130, 0.20)' : 'rgba(223, 179, 88, 0.11)';
-          ctx.lineWidth = layer === 0 ? 1.3 : 0.9;
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Floating gold-leaf motes (swirl inward during Fal hold!)
-      const vortex = state.vortexMode;
-      const vxCenter = w * 0.5;
-      const vyCenter = h * 0.52;
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        if (vortex) {
-          const dx = vxCenter - m.x;
-          const dy = vyCenter - m.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          m.x += (dx / dist) * 3.1 - (dy / dist) * 2.2;
-          m.y += (dy / dist) * 3.1 + (dx / dist) * 2.2;
-          if (dist < 22) {
-            const ang = Math.random() * Math.PI * 2;
-            const rad = Math.max(w, h) * 0.52;
-            m.x = vxCenter + Math.cos(ang) * rad;
-            m.y = vyCenter + Math.sin(ang) * rad;
-          }
-        } else {
-          m.y -= m.vy * (state.isPlaying ? 1.55 : 1);
-          m.x += m.vx + Math.sin(t * 0.8 + m.phase) * 0.15;
-          if (m.y < -12) { m.y = h + 12; m.x = Math.random() * w; }
-          if (m.x < -12) m.x = w + 12;
-          if (m.x > w + 12) m.x = -12;
-        }
-        const tw = 0.55 + 0.45 * Math.sin(t * 2.1 + m.phase);
-        const a = m.alpha * tw * (vortex ? 1.35 : 1);
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(250, 224, 158, ${Math.min(0.88, a).toFixed(3)})`;
-        ctx.fill();
-      }
-
-      requestAnimationFrame(frame);
-    }
-
-    resize();
-    initMotes();
-    window.addEventListener('resize', resize, { passive: true });
-    requestAnimationFrame(frame);
-    return { setPalette };
-  })();
-
-  // ==================== PLAYER RADIAL SILK VISUALIZER ====================
-  const playerWave = (() => {
-    const canvas = $('playerWaveCanvas');
-    const ctx = canvas.getContext('2d');
-    const BARS = 64;
-    const smooth = new Float32Array(BARS);
-
-    function frame(ts) {
-      if (state.playerOpen) {
-        const t = ts * 0.001;
-        const size = 320;
-        ctx.clearRect(0, 0, size, size);
-        const cx = size / 2;
-        const cy = size / 2;
-        const baseR = 96;
-        const active = state.isPlaying;
-
-        for (let i = 0; i < BARS; i++) {
-          const ang = (i / BARS) * Math.PI * 2 - Math.PI / 2;
-          // Organic Persian avaz phrasing envelope when playing
-          const target = active
-            ? 8 +
-              Math.abs(Math.sin(t * 2.7 + i * 0.34)) * 16 +
-              Math.abs(Math.cos(t * 4.1 - i * 0.21)) * 12 +
-              Math.max(0, Math.sin(t * 1.4 + i * 0.15)) * 10
-            : 3 + Math.sin(t * 1.1 + i * 0.25) * 1.8;
-          smooth[i] += (target - smooth[i]) * 0.16;
-          const len = smooth[i];
-
-          const x1 = cx + Math.cos(ang) * baseR;
-          const y1 = cy + Math.sin(ang) * baseR;
-          const x2 = cx + Math.cos(ang) * (baseR + len);
-          const y2 = cy + Math.sin(ang) * (baseR + len);
-
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.strokeStyle = active
-            ? `rgba(250, 222, 150, ${(0.28 + (len / 46) * 0.62).toFixed(2)})`
-            : 'rgba(235, 198, 114, 0.18)';
-          ctx.lineWidth = active ? 2.2 : 1.4;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-    return {};
-  })();
-
-  // ==================== FAVORITES PERSISTENCE (CloudStorage + localStorage) ====================
-  const FAV_KEY = 'khoniagaran_favs_v2';
-  function loadFavs() {
+  function loadStorage() {
     try {
-      const local = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      if (Array.isArray(local)) local.forEach((id) => state.favs.add(id));
+      const f = JSON.parse(localStorage.getItem(FAV_KEY) || localStorage.getItem('khoniagaran_favs_v2') || '[]');
+      if (Array.isArray(f)) f.forEach((id) => state.favs.add(id));
+      const rec = JSON.parse(localStorage.getItem(REC_KEY) || '[]');
+      if (Array.isArray(rec)) state.recent = rec.slice(0, 30);
     } catch (_) {}
-    if (tg && tg.CloudStorage && tg.CloudStorage.getItem) {
+
+    if (tg && tg.CloudStorage && tg.CloudStorage.getItems) {
       try {
-        tg.CloudStorage.getItem(FAV_KEY, (err, val) => {
-          if (!err && val) {
-            try {
-              const arr = JSON.parse(val);
-              if (Array.isArray(arr)) {
-                arr.forEach((id) => state.favs.add(id));
-                syncFavButtons();
-                renderFavs();
-              }
-            } catch (_) {}
-          }
+        tg.CloudStorage.getItems([FAV_KEY, REC_KEY], (err, vals) => {
+          if (err || !vals) return;
+          try {
+            if (vals[FAV_KEY]) JSON.parse(vals[FAV_KEY]).forEach((id) => state.favs.add(id));
+            if (vals[REC_KEY]) {
+              const arr = JSON.parse(vals[REC_KEY]);
+              if (Array.isArray(arr) && arr.length) state.recent = arr.slice(0, 30);
+            }
+            syncFavUI();
+            if (state.tab === 'library') renderLibrary();
+          } catch (_) {}
         });
       } catch (_) {}
     }
@@ -376,438 +209,707 @@
     }
   }
 
+  function recordRecent(id) {
+    if (!id) return;
+    state.recent = [id, ...state.recent.filter((x) => x !== id)].slice(0, 25);
+    try { localStorage.setItem(REC_KEY, JSON.stringify(state.recent)); } catch (_) {}
+    if (tg && tg.CloudStorage && tg.CloudStorage.setItem) {
+      try { tg.CloudStorage.setItem(REC_KEY, JSON.stringify(state.recent)); } catch (_) {}
+    }
+  }
+
   function toggleFav(id) {
     if (!id) return;
     if (state.favs.has(id)) {
       state.favs.delete(id);
-      showToast('از خلوت من برداشته شد');
+      showToast('از پسندیده‌ها حذف شد');
     } else {
       state.favs.add(id);
-      showToast('در خلوت من ذخیره شد ✦');
+      showToast('به پسندیده‌ها اضافه شد ♥');
     }
     haptic('light');
     saveFavs();
-    syncFavButtons();
-    renderFavs();
+    syncFavUI();
+    if (state.tab === 'library') renderLibrary();
   }
 
-  function syncFavButtons() {
-    const curHall = state.hallList[state.hallIdx];
-    $('stageFavBtn').classList.toggle('faved', !!(curHall && state.favs.has(curHall.id)));
-    $('playerFavBtn').classList.toggle('faved', !!(state.playingReel && state.favs.has(state.playingReel.id)));
-  }
-
-  // ==================== HELPERS FOR MODE LABELS ====================
-  function modeLabelOf(reel) {
-    if (!reel || !reel.dastgahs || !reel.dastgahs.length) return 'آواز ایرانی';
-    const m = state.radifMap.get(reel.dastgahs[0]);
-    return m ? m.nameFa : SHORT_MODE_NAME[reel.dastgahs[0]] || reel.dastgahs[0];
-  }
-
-  function shortInst(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    return s.split(/[،,؛;]/).slice(0, 2).join('، ').trim();
-  }
-
-  // ==================== VIEW 1: 3D MEHRAB GALLERY ====================
-  function renderMoodRibbon() {
-    const wrap = $('moodRibbon');
-    const clearBtn = $('clearScopeBtn');
-    if (state.customScope) {
-      wrap.classList.add('hidden');
-      clearBtn.classList.remove('hidden');
-      $('scopeClearText').textContent = `${state.customScope.label} (${toFa(state.hallList.length)})`;
-      $('brandContext').textContent = state.customScope.label;
-      return;
-    }
-    wrap.classList.remove('hidden');
-    clearBtn.classList.add('hidden');
-    $('brandContext').textContent = `${toFa(state.reels.length)} آوازِ اصیل`;
-    wrap.innerHTML = MOODS.map(
-      (m) =>
-        `<button class="mood-link${state.mood === m.id ? ' active' : ''}" data-mood="${m.id}" type="button">${m.label}</button>`
-    ).join('');
-    wrap.querySelectorAll('.mood-link').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('selection');
-        state.mood = btn.dataset.mood;
-        applyHallFilter(0);
-      });
+  function syncFavUI() {
+    const pid = state.playingReel && state.playingReel.id;
+    $('npFavBtn').classList.toggle('faved', !!(pid && state.favs.has(pid)));
+    $('miniBarFav').classList.toggle('faved', !!(pid && state.favs.has(pid)));
+    document.querySelectorAll('.sp-track-fav[data-rid]').forEach((b) => {
+      b.classList.toggle('faved', state.favs.has(b.dataset.rid));
     });
   }
 
-  function applyHallFilter(startIndex = 0) {
-    if (state.customScope) {
-      const set = new Set(state.customScope.ids);
-      state.hallList = state.reels.filter((r) => set.has(r.id));
-    } else if (state.mood === 'all') {
-      state.hallList = state.reels.slice();
-    } else if (state.mood === 'audio') {
-      state.hallList = state.reels.filter((r) => !!r.audioUrl);
-    } else {
-      state.hallList = state.reels.filter((r) => (r.moods || []).includes(state.mood));
-    }
-    if (!state.hallList.length) state.hallList = state.reels.slice();
-    state.hallIdx = Math.max(0, Math.min(startIndex, state.hallList.length - 1));
-    renderMoodRibbon();
-    renderMehrabStage(true);
-  }
+  // ==================== TAB 1: SPOTIFY HOME ====================
+  function renderHome() {
+    const pls = state.catalog.playlists || [];
+    const quick = $('homeQuickGrid');
+    const shelves = $('homeShelves');
 
-  function openScopedHall(label, ids, focusId = null) {
-    state.customScope = { label, ids };
-    let idx = 0;
-    if (focusId) {
-      const filtered = state.reels.filter((r) => ids.includes(r.id));
-      const found = filtered.findIndex((r) => r.id === focusId);
-      if (found >= 0) idx = found;
-    }
-    switchView('hall');
-    applyHallFilter(idx);
-  }
+    // Top 6 Spotify Quick-Pick Tiles (Always crisp & one-tap!)
+    const quickItems = [
+      { kind: 'favs', title: 'پسندیده‌ها', favTile: true },
+      ...pls.slice(1, 6).map((p) => ({ kind: 'pl', pl: p, title: p.title, cover: p.cover })),
+    ];
 
-  function computeCardStyle(offset, dragRatio = 0) {
-    // RTL visual intuition: positive offset (next item) sits to the LEFT (-X), previous to the RIGHT (+X)
-    const d = offset - dragRatio;
-    const absD = Math.abs(d);
-    const dir = d >= 0 ? -1 : 1; // next -> left
-    const tx = dir * Math.min(absD, 2.4) * 70; // %
-    const ty = Math.min(absD, 2) * 12; // px
-    const tz = -Math.min(absD, 2.2) * 120; // px
-    const scale = Math.max(0.62, 1 - absD * 0.19);
-    const rotY = -dir * Math.min(absD, 2) * 26;
-    const opacity = absD > 2.3 ? 0 : Math.max(0.22, 1 - absD * 0.38);
-    const blur = absD < 0.12 ? 0 : Math.min(3.5, absD * 1.45);
-    const zIndex = Math.round(14 - absD * 4);
-    return {
-      transform: `translate3d(${tx.toFixed(1)}%, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`,
-      opacity: opacity.toFixed(3),
-      filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none',
-      zIndex,
-    };
-  }
-
-  function renderMehrabStage(animateVerse = true) {
-    const stage = $('mehrabStage');
-    const list = state.hallList;
-    if (!list.length) return;
-    const n = list.length;
-    const idx = state.hallIdx;
-
-    // Render 5 visible arches (-2, -1, 0, +1, +2) with wrap-around when n >= 5
-    const offsets = n >= 5 ? [-2, -1, 0, 1, 2] : Array.from({ length: n }, (_, i) => i - idx);
-    stage.innerHTML = '';
-
-    offsets.forEach((off) => {
-      const targetIdx = (idx + off + n) % n;
-      const r = list[targetIdx];
-      const st = computeCardStyle(off, 0);
-      const card = document.createElement('article');
-      card.className = 'mehrab-card' + (off === 0 ? ' is-center' : '');
-      card.dataset.off = String(off);
-      card.dataset.idx = String(targetIdx);
-      card.style.transform = st.transform;
-      card.style.opacity = st.opacity;
-      card.style.filter = st.filter;
-      card.style.zIndex = String(st.zIndex);
-
-      const modeShort = SHORT_MODE_NAME[(r.dastgahs || [])[0]] || 'آواز';
-      card.innerHTML = `
-        <img class="mehrab-img" src="${esc(r.cover)}" alt="${esc(r.firstLine)}" loading="eager" draggable="false" />
-        <div class="mehrab-scrim"></div>
-        <div class="mehrab-top-jewel"></div>
-        <div class="mehrab-arch-footer">
-          <span>${esc(modeShort)}</span>
-          ${r.audioUrl ? '<span class="mehrab-audio-dot"><i></i>پخش کامل</span>' : `<span>${toFa(r.duration || '')}</span>`}
-        </div>
-      `;
-
-      card.addEventListener('click', (e) => {
-        if (mehrabDrag.moved) return;
-        if (off === 0) {
-          openPlayer(r, state.hallList, state.hallIdx, !!r.audioUrl);
-        } else {
-          goMehrab(off);
-        }
-      });
-
-      stage.appendChild(card);
-    });
-
-    updateKineticStage(list[idx], animateVerse);
-  }
-
-  function updateKineticStage(reel, animateVerse = true) {
-    if (!reel) return;
-    // Shift living ambient canvas to this reel's real jewel palette!
-    ambient.setPalette(reel.aura, reel.aura2);
-
-    const vEl = $('kineticVerse');
-    vEl.textContent = reel.firstLine || reel.title;
-    if (animateVerse) {
-      vEl.classList.remove('ink-reveal');
-      void vEl.offsetWidth;
-      vEl.classList.add('ink-reveal');
-    }
-
-    const parts = [modeLabelOf(reel), reel.poet, shortInst(reel.instrumentalists)].filter(Boolean);
-    $('kineticMeta').textContent = parts.join(' • ');
-    $('stagePlayLabel').textContent = reel.audioUrl ? 'شنیدن آواز' : 'گشودن اثر';
-    $('stageIndexLabel').textContent = `${toFa(state.hallIdx + 1)} از ${toFa(state.hallList.length)}`;
-    $('stageAudioBadge').textContent = reel.audioUrl
-      ? reel.verseStartSec != null
-        ? `پخش کامل • بیت در ${fmtTime(reel.verseStartSec)}`
-        : 'پخش کامل اثر'
-      : reel.id;
-    syncFavButtons();
-  }
-
-  function goMehrab(delta) {
-    const n = state.hallList.length;
-    if (!n) return;
-    state.hallIdx = (state.hallIdx + delta + n) % n;
-    haptic('selection');
-    renderMehrabStage(true);
-  }
-
-  // Smooth 3D Touch/Mouse Drag Physics on Mehrab Stage
-  const mehrabDrag = { active: false, startX: 0, startY: 0, dx: 0, moved: false, lockedAxis: null, t0: 0 };
-  function bindMehrabGestures() {
-    const wrap = $('mehrabStage').parentElement;
-    wrap.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.nav-chevron')) return;
-      mehrabDrag.active = true;
-      mehrabDrag.startX = e.clientX;
-      mehrabDrag.startY = e.clientY;
-      mehrabDrag.dx = 0;
-      mehrabDrag.moved = false;
-      mehrabDrag.lockedAxis = null;
-      mehrabDrag.t0 = performance.now();
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!mehrabDrag.active) return;
-      const dx = e.clientX - mehrabDrag.startX;
-      const dy = e.clientY - mehrabDrag.startY;
-      if (!mehrabDrag.lockedAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-        mehrabDrag.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      }
-      if (mehrabDrag.lockedAxis !== 'x') return;
-      mehrabDrag.dx = dx;
-      if (Math.abs(dx) > 10) mehrabDrag.moved = true;
-
-      // In RTL: dragging RIGHT (dx > 0) reveals next item on left -> positive dragRatio
-      const ratio = Math.max(-1.15, Math.min(1.15, dx / 210));
-      $('mehrabStage').querySelectorAll('.mehrab-card').forEach((card) => {
-        card.classList.add('dragging');
-        const off = Number(card.dataset.off);
-        const st = computeCardStyle(off, -ratio);
-        card.style.transform = st.transform;
-        card.style.opacity = st.opacity;
-        card.style.filter = st.filter;
-      });
-    });
-
-    const finishDrag = () => {
-      if (!mehrabDrag.active) return;
-      mehrabDrag.active = false;
-      const dt = Math.max(1, performance.now() - mehrabDrag.t0);
-      const vel = mehrabDrag.dx / dt;
-      $('mehrabStage').querySelectorAll('.mehrab-card').forEach((c) => c.classList.remove('dragging'));
-
-      if (mehrabDrag.lockedAxis === 'x' && (Math.abs(mehrabDrag.dx) > 48 || Math.abs(vel) > 0.32)) {
-        // Swipe right (dx > 0) -> next (+1), swipe left (dx < 0) -> prev (-1)
-        goMehrab(mehrabDrag.dx > 0 ? 1 : -1);
-      } else if (mehrabDrag.moved) {
-        renderMehrabStage(false);
-      }
-      setTimeout(() => { mehrabDrag.moved = false; }, 60);
-    };
-
-    window.addEventListener('pointerup', finishDrag);
-    window.addEventListener('pointercancel', finishDrag);
-
-    $('prevMehrabBtn').addEventListener('click', () => goMehrab(-1));
-    $('nextMehrabBtn').addEventListener('click', () => goMehrab(1));
-
-    $('stagePlayBtn').addEventListener('click', () => {
-      const r = state.hallList[state.hallIdx];
-      if (r) openPlayer(r, state.hallList, state.hallIdx, !!r.audioUrl);
-    });
-    $('stageInfoBtn').addEventListener('click', () => {
-      const r = state.hallList[state.hallIdx];
-      if (r) openPlayer(r, state.hallList, state.hallIdx, false);
-    });
-    $('stageFavBtn').addEventListener('click', () => {
-      const r = state.hallList[state.hallIdx];
-      if (r) toggleFav(r.id);
-    });
-    $('clearScopeBtn').addEventListener('click', () => {
-      haptic('selection');
-      state.customScope = null;
-      applyHallFilter(0);
-    });
-  }
-
-  // ==================== VIEW 2: INTERACTIVE ASTROLABE RADIF ====================
-  function initAstrolabe() {
-    const modes = state.catalog.radif || [];
-    const wheel = $('astrolabeWheel');
-    wheel.innerHTML = '';
-    const count = modes.length;
-    const radius = 133; // px within 336px stage
-
-    modes.forEach((m, i) => {
-      const angleDeg = (i / count) * 360 - 90; // 0th at top (-90deg)
-      const rad = (angleDeg * Math.PI) / 180;
-      const x = Math.cos(rad) * radius;
-      const y = Math.sin(rad) * radius;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'astro-node';
-      btn.dataset.idx = String(i);
-      btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      btn.innerHTML = `<span class="astro-node-label">${esc(SHORT_MODE_NAME[m.id] || m.nameFa)}</span>`;
-      btn.addEventListener('click', () => {
-        haptic('selection');
-        selectAstrolabeMode(i);
-      });
-      wheel.appendChild(btn);
-    });
-
-    // Touch drag to spin the Astrolabe!
-    const stage = $('astrolabeStage');
-    let spinning = false, startAngle = 0, baseDeg = 0;
-    const angleFromEvent = (e) => {
-      const rect = stage.getBoundingClientRect();
-      return (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
-    };
-
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.astrolabe-core') || e.target.closest('.astro-node')) return;
-      spinning = true;
-      startAngle = angleFromEvent(e);
-      baseDeg = state.astroDeg;
-      wheel.classList.add('dragging');
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!spinning) return;
-      const curA = angleFromEvent(e);
-      state.astroDeg = baseDeg + (curA - startAngle);
-      applyAstrolabeRotation();
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (!spinning) return;
-      spinning = false;
-      wheel.classList.remove('dragging');
-      const step = 360 / modes.length;
-      const normalized = (((-state.astroDeg) % 360) + 360) % 360;
-      const nearest = Math.round(normalized / step) % modes.length;
-      haptic('selection');
-      selectAstrolabeMode(nearest);
-    });
-
-    // Default to Homayoun (richest mode)
-    const homIdx = modes.findIndex((m) => m.id === 'homayoun');
-    selectAstrolabeMode(homIdx >= 0 ? homIdx : 0, false);
-  }
-
-  function applyAstrolabeRotation() {
-    const wheel = $('astrolabeWheel');
-    wheel.style.transform = `rotate(${state.astroDeg.toFixed(1)}deg)`;
-    wheel.querySelectorAll('.astro-node-label').forEach((lbl) => {
-      lbl.style.transform = `rotate(${(-state.astroDeg).toFixed(1)}deg)`;
-    });
-  }
-
-  function selectAstrolabeMode(idx, updateAura = true) {
-    const modes = state.catalog.radif || [];
-    if (!modes.length) return;
-    state.astroIdx = idx;
-    const m = modes[idx];
-    const step = 360 / modes.length;
-    // Choose shortest angular path to bring idx to 12 o'clock
-    const desired = -idx * step;
-    let diff = ((desired - state.astroDeg + 540) % 360) - 180;
-    state.astroDeg += diff;
-    applyAstrolabeRotation();
-
-    $('astrolabeWheel').querySelectorAll('.astro-node').forEach((el, i) => {
-      el.classList.toggle('active', i === idx);
-    });
-
-    $('astroModeName').textContent = SHORT_MODE_NAME[m.id] || m.nameFa;
-    $('astroModeCount').textContent = `${toFa(m.count)} آواز`;
-    $('astroModeNote').textContent = m.note || '';
-
-    const activeGushehs = (m.gushehs || []).filter((g) => g.count > 0);
-    $('astroGushehs').innerHTML = activeGushehs
-      .map((g) => `<span class="gusheh-silk">${esc(g.nameFa)} (${toFa(g.count)})</span>`)
+    quick.innerHTML = quickItems
+      .map((item, i) =>
+        item.favTile
+          ? `<button class="sp-quick-tile" data-qidx="${i}" type="button">
+               <span class="sp-quick-fav-art">♥</span>
+               <span class="sp-quick-title">${esc(item.title)}</span>
+             </button>`
+          : `<button class="sp-quick-tile" data-qidx="${i}" type="button">
+               <img class="sp-quick-art" src="${esc(item.cover)}" alt="" loading="eager" />
+               <span class="sp-quick-title">${esc(item.title)}</span>
+             </button>`
+      )
       .join('');
 
-    const modeReels = state.reels.filter((r) => (r.dastgahs || []).includes(m.id));
-    if (updateAura && state.view === 'radif') {
-      const pal = MODE_AURA[m.id] || [[34, 68, 138], [218, 174, 86]];
-      ambient.setPalette(pal[0], pal[1]);
+    quick.querySelectorAll('.sp-quick-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const it = quickItems[Number(btn.dataset.qidx)];
+        if (it.kind === 'favs') openFavoritesCollection();
+        else openPlaylistCollection(it.pl);
+      });
+    });
+
+    const f = state.homeFilter;
+    const htmlParts = [];
+
+    // Shelf 1: Curated Editorial Playlists
+    if (f === 'all' || f === 'playlists') {
+      htmlParts.push(`
+        <section class="sp-shelf">
+          <div class="sp-shelf-head">
+            <span class="sp-shelf-title">دست‌چینِ خنیاگران</span>
+            <span class="sp-shelf-more">${toFa(pls.length)} پلی‌لیست</span>
+          </div>
+          <div class="sp-shelf-row">
+            ${pls.map((p, idx) => `
+              <button class="sp-sq-card" data-plid="${esc(p.id)}" type="button">
+                <div class="sp-sq-art-box">
+                  <img src="${esc(p.cover)}" alt="" loading="${idx < 5 ? 'eager' : 'lazy'}" />
+                  <div class="sp-ed-overlay">
+                    <div class="sp-ed-brand">
+                      <img src="assets/logo.png" alt="" />
+                      <span class="sp-ed-tag">${toFa(p.ids.length)} اثر</span>
+                    </div>
+                    <div class="sp-ed-title">${esc(p.title)}</div>
+                  </div>
+                  <div class="sp-ed-bar" style="background:${esc(p.color)}"></div>
+                </div>
+                <div class="sp-card-title">${esc(p.title)}</div>
+                <div class="sp-card-sub">${esc(p.subtitle)}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `);
     }
 
-    $('astroPlayModeBtn').onclick = () => {
-      const playable = modeReels.filter((r) => !!r.audioUrl);
-      if (!playable.length) return showToast('هنوز صوت کامل در این دستگاه ثبت نشده');
-      haptic('medium');
-      openPlayer(playable[0], playable, 0, true);
-    };
+    // Shelf 2: Latest Full-Audio Tracks (Instant Tap-to-Play!)
+    if (f === 'all' || f === 'audio') {
+      const playable = state.reels.filter((r) => !!r.audioUrl);
+      const list = f === 'audio' ? playable.slice(0, 30) : playable.slice(0, 18);
+      htmlParts.push(`
+        <section class="sp-shelf">
+          <div class="sp-shelf-head">
+            <span class="sp-shelf-title">تازه‌ترین آثار با پخش کامل</span>
+            <button class="sp-shelf-more" id="openAllAudioBtn" type="button">مشاهده همه (${toFa(playable.length)})</button>
+          </div>
+          <div class="sp-shelf-row">
+            ${list.map((r, idx) => `
+              <button class="sp-sq-card" data-playrid="${esc(r.id)}" type="button">
+                <div class="sp-sq-art-box">
+                  <img src="${esc(artOf(r))}" alt="" loading="${idx < 5 ? 'eager' : 'lazy'}" />
+                  <span class="sp-audio-corner">▶</span>
+                </div>
+                <div class="sp-card-title">${esc(r.firstLine)}</div>
+                <div class="sp-card-sub">${esc([modeNameOf(r), r.poet].filter(Boolean).join(' • '))}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `);
+    }
 
-    $('astroOpenGalleryBtn').textContent = `ورود به تالارِ ${m.nameFa} (${toFa(modeReels.length)})`;
-    $('astroOpenGalleryBtn').onclick = () => {
-      haptic('light');
-      openScopedHall(m.nameFa, modeReels.map((r) => r.id));
-    };
+    // Shelf 3: Popular Musicians (REAL CIRCULAR PORTRAITS — Exact Spotify Artists Row!)
+    if (f === 'all' || f === 'artists') {
+      const artists = (state.catalog.artists || []).slice().sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || b.count - a.count);
+      htmlParts.push(`
+        <section class="sp-shelf">
+          <div class="sp-shelf-head">
+            <span class="sp-shelf-title">همنوازانِ ماندگار</span>
+            <span class="sp-shelf-more">${toFa(artists.length)} هنرمند</span>
+          </div>
+          <div class="sp-shelf-row">
+            ${artists.slice(0, 22).map((a) => `
+              <button class="sp-circle-card" data-artist="${esc(a.name)}" type="button">
+                <div class="sp-circle-img">
+                  ${a.photo
+                    ? `<img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" />`
+                    : `<span class="sp-circle-mono">${esc(a.name.slice(0, 1))}</span>`}
+                </div>
+                <div class="sp-circle-name">${esc(a.name)}</div>
+                <div class="sp-circle-role">${esc(a.role)} • ${toFa(a.count)}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `);
+    }
 
-    $('astroSamples').innerHTML = modeReels.slice(0, 12).map((r) => `
-      <button class="mini-arch-item" data-rid="${esc(r.id)}" type="button">
-        <div class="mini-arch-thumb">
-          <img src="${esc(r.cover)}" alt="" loading="lazy" />
-        </div>
-        <div class="mini-arch-caption">${esc(r.firstLine)}</div>
-      </button>
-    `).join('');
+    // Fal Promo Banner
+    if (f === 'all') {
+      htmlParts.push(`
+        <button id="homeFalBanner" class="sp-fal-banner" type="button">
+          <div>
+            <div class="sp-fal-banner-title">فالِ آوازِ امروز</div>
+            <div class="sp-fal-banner-sub">نیت کن تا بیتی با صدای محمدرضا شجریان برایت بگشاید</div>
+          </div>
+          <span class="sp-fal-banner-cta">نیت کن ✦</span>
+        </button>
+      `);
+    }
 
-    $('astroSamples').querySelectorAll('.mini-arch-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const r = state.byId.get(btn.dataset.rid);
-        if (r) openPlayer(r, modeReels, modeReels.indexOf(r), !!r.audioUrl);
+    // Shelf 4: Poets (Circular Portraits & Calligraphy Medallions)
+    if (f === 'all' || f === 'artists') {
+      const poets = (state.catalog.poets || []).slice(0, 16);
+      htmlParts.push(`
+        <section class="sp-shelf">
+          <div class="sp-shelf-head">
+            <span class="sp-shelf-title">شاعرانِ آواز</span>
+            <span class="sp-shelf-more">${toFa((state.catalog.poets || []).length)} شاعر</span>
+          </div>
+          <div class="sp-shelf-row">
+            ${poets.map((p) => `
+              <button class="sp-circle-card" data-poet="${esc(p.name)}" type="button">
+                <div class="sp-circle-img">
+                  ${p.photo
+                    ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" />`
+                    : `<span class="sp-circle-mono">${esc(p.name.split(' ')[0])}</span>`}
+                </div>
+                <div class="sp-circle-name">${esc(p.name)}</div>
+                <div class="sp-circle-role">${toFa(p.count)} آواز</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `);
+    }
+
+    // Shelf 5: Comparative Archive Pairs (Unique Khoniagaran Feature!)
+    if (f === 'all' || f === 'audio') {
+      const seen = new Set();
+      const pairs = [];
+      state.reels.forEach((r) => {
+        if (!r.altIds || !r.altIds.length || seen.has(r.id)) return;
+        const alt = state.byId.get(r.altIds[0]);
+        if (!alt) return;
+        seen.add(r.id);
+        seen.add(alt.id);
+        pairs.push([r, alt]);
+      });
+      if (pairs.length) {
+        htmlParts.push(`
+          <section class="sp-shelf">
+            <div class="sp-shelf-head">
+              <span class="sp-shelf-title">آرشیو تطبیقی • یک بیت در دو اجرا</span>
+            </div>
+            <div class="sp-shelf-row">
+              ${pairs.map(([a, b]) => `
+                <button class="sp-comp-home-card" data-comp="${esc(a.id)}|${esc(b.id)}" type="button">
+                  <div class="sp-comp-pair-imgs">
+                    <img src="${esc(artOf(a))}" alt="" loading="lazy" />
+                    <span class="sp-comp-vs">⇄</span>
+                    <img src="${esc(artOf(b))}" alt="" loading="lazy" />
+                  </div>
+                  <div class="sp-card-title">${esc(a.firstLine)}</div>
+                  <div class="sp-card-sub">${esc(modeNameOf(a))} در برابر ${esc(modeNameOf(b))}</div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `);
+      }
+    }
+
+    shelves.innerHTML = htmlParts.join('');
+
+    // Wire Home events
+    const allAudioBtn = $('openAllAudioBtn');
+    if (allAudioBtn && pls[0]) allAudioBtn.addEventListener('click', () => openPlaylistCollection(pls[0]));
+
+    const falBan = $('homeFalBanner');
+    if (falBan) falBan.addEventListener('click', () => { haptic('light'); switchTab('fal'); });
+
+    shelves.querySelectorAll('[data-plid]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const pl = pls.find((p) => p.id === b.dataset.plid);
+        if (pl) openPlaylistCollection(pl);
+      });
+    });
+
+    shelves.querySelectorAll('[data-playrid]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const r = state.byId.get(b.dataset.playrid);
+        const playable = state.reels.filter((x) => !!x.audioUrl);
+        if (r) playTrack(r, playable, 'تازه‌ترین آثار گنجینه', true, false, true);
+      });
+    });
+
+    shelves.querySelectorAll('[data-artist]').forEach((b) => {
+      b.addEventListener('click', () => openArtistCollection(b.dataset.artist));
+    });
+
+    shelves.querySelectorAll('[data-poet]').forEach((b) => {
+      b.addEventListener('click', () => openPoetCollection(b.dataset.poet));
+    });
+
+    shelves.querySelectorAll('[data-comp]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const ids = b.dataset.comp.split('|');
+        const first = state.byId.get(ids[0]);
+        openCollection({
+          title: first ? first.firstLine : 'آرشیو تطبیقی',
+          subtitle: 'مقایسهٔ خوانش یک بیت مشترک در دو اجرا و دستگاه متفاوت',
+          kicker: 'آرشیو تطبیقی',
+          cover: artOf(first),
+          color: '#5a3b22',
+          ids,
+        });
       });
     });
   }
 
-  // ==================== VIEW 3: TACTILE HOLD-TO-REVEAL FAL SHAMSA ====================
-  function bindFalRitual() {
-    const btn = $('falSealBtn');
-    const ring = $('falProgressRing');
-    const CIRC = 616;
-    let rafId = null;
-    let holding = false;
-    let startTs = 0;
-    const HOLD_MS = 950;
-    let lastTick = 0;
+  // ==================== TAB 2: SEARCH & 13 RADIF SPOTIFY GENRE TILES ====================
+  function renderRadifGenreGrid() {
+    const modes = state.catalog.radif || [];
+    const grid = $('radifGenreGrid');
+    const used = new Set();
+    grid.innerHTML = modes.map((m) => {
+      const cover = heroCoverForMode(m.id, used);
+      const col = MODE_COLORS[m.id] || '#3a466e';
+      return `
+        <button class="sp-genre-tile" data-modeid="${esc(m.id)}" style="background:linear-gradient(135deg, ${col} 0%, #17171f 155%)" type="button">
+          <div class="sp-genre-name">${esc(m.nameFa.replace(/^دستگاه |^آواز /, ''))}</div>
+          <div class="sp-genre-count">${toFa(m.count)} آواز</div>
+          <img class="sp-genre-art" src="${esc(cover)}" alt="" loading="lazy" />
+        </button>
+      `;
+    }).join('');
 
-    function resetSeal() {
-      holding = false;
-      state.vortexMode = false;
-      btn.classList.remove('holding');
-      ring.style.strokeDashoffset = String(CIRC);
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
+    grid.querySelectorAll('.sp-genre-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const m = state.radifMap.get(btn.dataset.modeid);
+        if (m) openModeCollection(m);
+      });
+    });
+  }
+
+  function renderSearchResults() {
+    const raw = $('searchInput').value;
+    const q = normFa(raw);
+    $('searchClearBtn').classList.toggle('hidden', !q);
+
+    if (!q) {
+      $('searchResultsWrap').classList.add('hidden');
+      $('searchBrowseWrap').classList.remove('hidden');
+      return;
     }
 
-    function revealFal() {
-      resetSeal();
+    $('searchBrowseWrap').classList.add('hidden');
+    $('searchResultsWrap').classList.remove('hidden');
+
+    const matchedArtists = (state.catalog.artists || []).filter((a) => normFa(`${a.name} ${a.role}`).includes(q)).slice(0, 4);
+    const matchedPoets = (state.catalog.poets || []).filter((p) => normFa(p.name).includes(q)).slice(0, 3);
+    const matchedReels = state.reels
+      .filter((r) =>
+        normFa(`${r.id} ${r.num} ${r.firstLine} ${(r.verseLines || []).join(' ')} ${r.poet} ${r.album} ${r.instrumentalists} ${modeNameOf(r)}`).includes(q)
+      )
+      .sort((a, b) => (b.audioUrl ? 1 : 0) - (a.audioUrl ? 1 : 0));
+
+    const parts = [];
+    if (matchedArtists.length || matchedPoets.length) {
+      parts.push('<div class="sp-search-group-title">هنرمندان و شاعران</div>');
+      matchedArtists.forEach((a) => {
+        parts.push(`
+          <button class="sp-lib-row" data-sartist="${esc(a.name)}" type="button">
+            <div class="sp-lib-thumb round">
+              ${a.photo ? `<img src="${esc(a.photo)}" alt="" />` : `<span class="sp-circle-mono" style="font-size:22px">${esc(a.name[0])}</span>`}
+            </div>
+            <div>
+              <div class="sp-lib-row-title">${esc(a.name)}</div>
+              <div class="sp-lib-row-sub">${esc(a.role)} • ${toFa(a.count)} اثر</div>
+            </div>
+          </button>
+        `);
+      });
+      matchedPoets.forEach((p) => {
+        parts.push(`
+          <button class="sp-lib-row" data-spoet="${esc(p.name)}" type="button">
+            <div class="sp-lib-thumb round">
+              ${p.photo ? `<img src="${esc(p.photo)}" alt="" />` : `<span class="sp-circle-mono" style="font-size:20px">${esc(p.name.split(' ')[0])}</span>`}
+            </div>
+            <div>
+              <div class="sp-lib-row-title">${esc(p.name)}</div>
+              <div class="sp-lib-row-sub">شاعر • ${toFa(p.count)} آواز</div>
+            </div>
+          </button>
+        `);
+      });
+    }
+
+    parts.push(`<div class="sp-search-group-title">آثار گنجینه (${toFa(matchedReels.length)})</div>`);
+    if (!matchedReels.length) {
+      parts.push('<div style="padding:28px 18px;text-align:center;color:var(--text-sub);font-size:13px">اثری با این عبارت پیدا نشد.</div>');
+    } else {
+      parts.push(`<div class="sp-track-list">${matchedReels.slice(0, 45).map((r) => buildTrackRowHtml(r)).join('')}</div>`);
+    }
+
+    const wrap = $('searchResultsWrap');
+    wrap.innerHTML = parts.join('');
+    bindTrackRowEvents(wrap, matchedReels, `نتایج جستجو: ${raw.trim()}`);
+    wrap.querySelectorAll('[data-sartist]').forEach((b) => b.addEventListener('click', () => openArtistCollection(b.dataset.sartist)));
+    wrap.querySelectorAll('[data-spoet]').forEach((b) => b.addEventListener('click', () => openPoetCollection(b.dataset.spoet)));
+  }
+
+  // ==================== COLLECTION / PLAYLIST / ARTIST / MODE VIEW ====================
+  function openPlaylistCollection(pl) {
+    openCollection({
+      title: pl.title,
+      subtitle: pl.subtitle,
+      kicker: 'پلی‌لیستِ خنیاگران',
+      cover: pl.cover,
+      color: pl.color,
+      ids: pl.ids,
+    });
+  }
+
+  function openModeCollection(modeObj) {
+    const list = state.reels
+      .filter((r) => (r.dastgahs || []).includes(modeObj.id))
+      .sort((a, b) => (b.audioUrl ? 1 : 0) - (a.audioUrl ? 1 : 0) || b.num - a.num);
+    openCollection({
+      title: modeObj.nameFa,
+      subtitle: modeObj.note || '',
+      kicker: 'ردیفِ موسیقی ایرانی',
+      cover: heroCoverForMode(modeObj.id),
+      color: MODE_COLORS[modeObj.id] || '#3a466e',
+      ids: list.map((r) => r.id),
+      modeObj,
+      activeGusheh: 'all',
+    });
+  }
+
+  function openArtistCollection(artistName) {
+    const a = state.artistMap.get(artistName) || { name: artistName, role: 'نوازنده', photo: '' };
+    const list = state.reels
+      .filter((r) => (r.artists || []).includes(artistName))
+      .sort((a1, b1) => (b1.audioUrl ? 1 : 0) - (a1.audioUrl ? 1 : 0) || b1.num - a1.num);
+    openCollection({
+      title: a.name,
+      subtitle: `همنوازیِ ${a.role} با آواز محمدرضا شجریان در گنجینهٔ خنیاگران`,
+      kicker: a.role || 'هنرمند',
+      cover: a.photo || (list.length ? artOf(list[0]) : 'assets/logo.png'),
+      isRound: true,
+      color: '#5a4326',
+      ids: list.map((r) => r.id),
+    });
+  }
+
+  function openPoetCollection(poetName) {
+    const p = state.poetMap.get(poetName) || { name: poetName, photo: '' };
+    const list = state.reels
+      .filter((r) => r.poet === poetName)
+      .sort((a1, b1) => (b1.audioUrl ? 1 : 0) - (a1.audioUrl ? 1 : 0) || b1.num - a1.num);
+    openCollection({
+      title: p.name,
+      subtitle: `اشعار ${p.name} با آواز محمدرضا شجریان`,
+      kicker: 'شاعر',
+      cover: p.photo || (list.length ? artOf(list[0]) : 'assets/logo.png'),
+      isRound: true,
+      color: '#5e2c44',
+      ids: list.map((r) => r.id),
+    });
+  }
+
+  function openFavoritesCollection() {
+    const ids = state.reels.filter((r) => state.favs.has(r.id)).map((r) => r.id);
+    openCollection({
+      title: 'پسندیده‌های من',
+      subtitle: ids.length ? 'خلوتِ شخصیِ آوازهای نشان‌شدهٔ تو' : 'هنوز اثری را نشان نکرده‌ای — روی قلب کنار هر آواز بزن',
+      kicker: 'خلوت من',
+      cover: '',
+      isFavHero: true,
+      color: '#6b2446',
+      ids,
+    });
+  }
+
+  function openRecentCollection() {
+    const ids = state.recent.filter((id) => state.byId.has(id));
+    openCollection({
+      title: 'تازه‌شنیده‌ها',
+      subtitle: ids.length ? 'آخرین آوازهایی که در خنیاگران شنیده‌ای' : 'هنوز اثری پخش نکرده‌ای',
+      kicker: 'تاریخچهٔ شنیداری',
+      cover: ids.length ? artOf(state.byId.get(ids[0])) : 'assets/logo.png',
+      color: '#254a63',
+      ids,
+    });
+  }
+
+  function openCollection(cfg) {
+    state.collection = cfg;
+    const view = $('collectionView');
+    view.classList.remove('hidden');
+    $('colScroll').scrollTop = 0;
+
+    $('colHero').style.background = `linear-gradient(180deg, ${cfg.color || '#5e4024'} 0%, rgba(14,14,17,0.96) 94%, #0e0e11 100%)`;
+    $('colStickyTitle').textContent = cfg.kicker || '';
+    $('colTitle').textContent = cfg.title;
+    $('colSubtitle').textContent = cfg.subtitle || '';
+
+    const coverBox = $('colCoverBox');
+    coverBox.classList.toggle('is-round', !!cfg.isRound);
+    if (cfg.isFavHero) {
+      coverBox.innerHTML = `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#7a264d,#d9a441);font-size:74px;color:#fff">♥</div>`;
+    } else if (cfg.cover) {
+      coverBox.innerHTML = `<img src="${esc(cfg.cover)}" alt="" style="object-position:${cfg.isRound ? 'center 22%' : 'center'}" />`;
+    } else {
+      coverBox.innerHTML = `<span class="sp-circle-mono" style="font-size:48px">${esc(cfg.title.slice(0, 1))}</span>`;
+    }
+
+    renderCollectionTracks();
+    syncBackButton();
+  }
+
+  function renderCollectionTracks() {
+    const cfg = state.collection;
+    if (!cfg) return;
+
+    // Optional Gusheh filter chips for Radif Modes
+    const gRow = $('colGushehRow');
+    if (cfg.modeObj && (cfg.modeObj.gushehs || []).some((g) => g.count > 0)) {
+      const gs = cfg.modeObj.gushehs.filter((g) => g.count > 0);
+      gRow.classList.remove('hidden');
+      gRow.innerHTML =
+        `<button class="sp-gusheh-chip${cfg.activeGusheh === 'all' ? ' active' : ''}" data-gid="all" type="button">همهٔ گوشه‌ها</button>` +
+        gs.map((g) => `<button class="sp-gusheh-chip${cfg.activeGusheh === g.id ? ' active' : ''}" data-gid="${esc(g.id)}" type="button">${esc(g.nameFa)} (${toFa(g.count)})</button>`).join('');
+      gRow.querySelectorAll('.sp-gusheh-chip').forEach((b) => {
+        b.addEventListener('click', () => {
+          haptic('selection');
+          cfg.activeGusheh = b.dataset.gid;
+          renderCollectionTracks();
+        });
+      });
+    } else {
+      gRow.classList.add('hidden');
+    }
+
+    let tracks = cfg.ids.map((id) => state.byId.get(id)).filter(Boolean);
+    if (cfg.activeGusheh && cfg.activeGusheh !== 'all') {
+      tracks = tracks.filter((r) => (r.gushehs || []).includes(cfg.activeGusheh));
+    }
+
+    const playable = tracks.filter((r) => !!r.audioUrl);
+    $('colMetaCount').textContent = `${toFa(tracks.length)} اثر • ${toFa(playable.length)} پخش کامل`;
+
+    $('colPlayAllBtn').onclick = () => {
+      if (!playable.length) return showToast('هنوز فایل صوتی کامل در این مجموعه ثبت نشده');
+      haptic('medium');
+      playTrack(playable[0], playable, cfg.title, true, false, true);
+    };
+
+    $('colShuffleBtn').onclick = () => {
+      if (!playable.length) return showToast('اثری برای پخش تصادفی نیست');
+      const shuffled = playable.slice().sort(() => Math.random() - 0.5);
+      state.shuffle = true;
+      $('npShuffleBtn').classList.add('active');
+      haptic('medium');
+      playTrack(shuffled[0], shuffled, cfg.title, true, false, true);
+    };
+
+    $('colShareBtn').onclick = () => {
+      if (tracks[0]) shareReel(tracks[0], `${cfg.title} در گنجینهٔ خنیاگران:`);
+    };
+
+    const listEl = $('colTrackList');
+    if (!tracks.length) {
+      listEl.innerHTML = '<div style="padding:36px 20px;text-align:center;color:var(--text-sub);font-size:13px">این فهرست فعلاً خالی است.</div>';
+      return;
+    }
+
+    listEl.innerHTML = tracks.map((r) => buildTrackRowHtml(r)).join('');
+    bindTrackRowEvents(listEl, tracks, cfg.title);
+  }
+
+  function closeCollection() {
+    state.collection = null;
+    $('collectionView').classList.add('hidden');
+    syncBackButton();
+  }
+
+  function buildTrackRowHtml(r) {
+    const isActive = state.playingReel && state.playingReel.id === r.id;
+    const isFaved = state.favs.has(r.id);
+    const subParts = [modeNameOf(r), r.poet, shortInst(r.instrumentalists)].filter(Boolean).join(' • ');
+    return `
+      <div class="sp-track-row${isActive ? ' is-playing' : ''}" data-rowrid="${esc(r.id)}">
+        <div class="sp-track-art-wrap">
+          <img src="${esc(artOf(r))}" alt="" loading="lazy" />
+          ${isActive && state.isPlaying ? '<div class="sp-eq-overlay"><i></i><i></i><i></i></div>' : ''}
+        </div>
+        <div class="sp-track-body">
+          <div class="sp-track-title">${esc(r.firstLine)}</div>
+          <div class="sp-track-sub">
+            ${r.audioUrl ? '<span class="sp-audio-tag">پخش کامل</span>' : ''}
+            <span>${esc(subParts)}</span>
+          </div>
+        </div>
+        <button class="sp-track-fav${isFaved ? ' faved' : ''}" data-rid="${esc(r.id)}" type="button" aria-label="پسندیدن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20.4s-7.5-4.7-9.4-9.1C1.1 7.8 3.2 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.6 0 5.7 3.3 4.2 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
+          </svg>
+        </button>
+      </div>
+    `;
+  }
+
+  function bindTrackRowEvents(container, queueList, contextName) {
+    container.querySelectorAll('.sp-track-row').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.sp-track-fav')) return;
+        const r = state.byId.get(row.dataset.rowrid);
+        if (!r) return;
+        playTrack(r, queueList, contextName, !!r.audioUrl, false, true);
+      });
+    });
+    container.querySelectorAll('.sp-track-fav').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFav(btn.dataset.rid);
+      });
+    });
+  }
+
+  function refreshActiveTrackHighlight() {
+    document.querySelectorAll('.sp-track-row').forEach((row) => {
+      const isCur = state.playingReel && row.dataset.rowrid === state.playingReel.id;
+      row.classList.toggle('is-playing', !!isCur);
+      const wrap = row.querySelector('.sp-track-art-wrap');
+      const eq = wrap && wrap.querySelector('.sp-eq-overlay');
+      if (isCur && state.isPlaying) {
+        if (wrap && !eq) wrap.insertAdjacentHTML('beforeend', '<div class="sp-eq-overlay"><i></i><i></i><i></i></div>');
+      } else if (eq) {
+        eq.remove();
+      }
+    });
+  }
+
+  // ==================== TAB 3: YOUR LIBRARY (SPOTIFY STYLE) ====================
+  function renderLibrary() {
+    const f = state.libFilter;
+    const pls = state.catalog.playlists || [];
+    const artists = (state.catalog.artists || []).slice(0, 18);
+    $('libStatsBadge').textContent = `${toFa(state.favs.size)} پسندیده • ${toFa(state.reels.length)} اثر`;
+
+    const rows = [];
+    if (f === 'all' || f === 'favs') {
+      rows.push(`
+        <button class="sp-lib-row" id="libFavsRow" type="button">
+          <div class="sp-lib-thumb" style="background:linear-gradient(135deg,#6b2446,#d9a441);font-size:24px;color:#fff">♥</div>
+          <div>
+            <div class="sp-lib-row-title">پسندیده‌های من</div>
+            <div class="sp-lib-row-sub">پلی‌لیست شخصی • ${toFa(state.favs.size)} آواز</div>
+          </div>
+        </button>
+      `);
+    }
+    if (f === 'all' || f === 'recent') {
+      const firstRec = state.recent.length ? state.byId.get(state.recent[0]) : null;
+      rows.push(`
+        <button class="sp-lib-row" id="libRecentRow" type="button">
+          <div class="sp-lib-thumb" style="background:#20384a;font-size:22px;color:var(--gold-bright)">
+            ${firstRec ? `<img src="${esc(artOf(firstRec))}" alt="" />` : '🕒'}
+          </div>
+          <div>
+            <div class="sp-lib-row-title">تازه‌شنیده‌ها</div>
+            <div class="sp-lib-row-sub">تاریخچهٔ پخش • ${toFa(state.recent.length)} آواز</div>
+          </div>
+        </button>
+      `);
+    }
+    if (f === 'all' || f === 'playlists') {
+      pls.forEach((p) => {
+        rows.push(`
+          <button class="sp-lib-row" data-lpl="${esc(p.id)}" type="button">
+            <div class="sp-lib-thumb"><img src="${esc(p.cover)}" alt="" loading="lazy" /></div>
+            <div>
+              <div class="sp-lib-row-title">${esc(p.title)}</div>
+              <div class="sp-lib-row-sub">پلی‌لیست خنیاگران • ${toFa(p.ids.length)} اثر</div>
+            </div>
+          </button>
+        `);
+      });
+    }
+    if (f === 'all' || f === 'artists') {
+      artists.forEach((a) => {
+        rows.push(`
+          <button class="sp-lib-row" data-lart="${esc(a.name)}" type="button">
+            <div class="sp-lib-thumb round">
+              ${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy" />` : `<span class="sp-circle-mono" style="font-size:22px">${esc(a.name[0])}</span>`}
+            </div>
+            <div>
+              <div class="sp-lib-row-title">${esc(a.name)}</div>
+              <div class="sp-lib-row-sub">${esc(a.role)} • ${toFa(a.count)} اثر</div>
+            </div>
+          </button>
+        `);
+      });
+    }
+
+    const body = $('libraryBody');
+    body.innerHTML = rows.join('');
+
+    const favRow = $('libFavsRow');
+    if (favRow) favRow.addEventListener('click', openFavoritesCollection);
+    const recRow = $('libRecentRow');
+    if (recRow) recRow.addEventListener('click', openRecentCollection);
+    body.querySelectorAll('[data-lpl]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = pls.find((x) => x.id === b.dataset.lpl);
+        if (p) openPlaylistCollection(p);
+      });
+    });
+    body.querySelectorAll('[data-lart]').forEach((b) => {
+      b.addEventListener('click', () => openArtistCollection(b.dataset.lart));
+    });
+  }
+
+  // ==================== TAB 4: TACTILE FAL AVAZ ====================
+  function bindFal() {
+    const btn = $('falSealBtn');
+    const ring = $('falRing');
+    const CIRC = 603;
+    let raf = null, holding = false, t0 = 0, lastTick = 0;
+
+    function reset() {
+      holding = false;
+      btn.classList.remove('holding');
+      ring.style.strokeDashoffset = String(CIRC);
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+    }
+
+    function reveal() {
+      reset();
       haptic('success');
-      // Prefer Hafez/Saadi/Rumi reels with full audio
       const pool = state.reels.filter((r) => r.audioUrl && ['حافظ', 'سعدی', 'مولانا', 'عطار'].includes(r.poet));
       const src = pool.length ? pool : state.reels;
       let pick = src[Math.floor(Math.random() * src.length)];
@@ -815,290 +917,227 @@
         pick = src[(src.indexOf(pick) + 1) % src.length];
       }
       state.falReel = pick;
-      ambient.setPalette(pick.aura, pick.aura2);
-
-      $('falCoverImg').src = pick.cover;
-      $('falModeBadge').textContent = [pick.poet, SHORT_MODE_NAME[(pick.dastgahs || [])[0]]].filter(Boolean).join(' • ');
+      $('falCoverImg').src = artOf(pick);
+      $('falBadge').textContent = [pick.poet, modeNameOf(pick)].filter(Boolean).join(' • ');
       const lines = (pick.verseLines && pick.verseLines.length ? pick.verseLines : [pick.firstLine]).slice(0, 2);
-      $('falVerseLines').innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('');
-      $('falWorkMeta').textContent = [pick.album, shortInst(pick.instrumentalists)].filter(Boolean).join(' — ');
-
-      $('falRitualState').classList.add('hidden');
-      $('falRevealState').classList.remove('hidden');
+      $('falVerse').innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('');
+      $('falMeta').textContent = [pick.album, shortInst(pick.instrumentalists)].filter(Boolean).join(' — ');
+      $('falRitualBox').classList.add('hidden');
+      $('falResultBox').classList.remove('hidden');
     }
 
     function step(ts) {
       if (!holding) return;
-      const elapsed = ts - startTs;
-      const pct = Math.min(1, elapsed / HOLD_MS);
+      const el = ts - t0;
+      const pct = Math.min(1, el / 900);
       ring.style.strokeDashoffset = String(CIRC * (1 - pct));
-      if (elapsed - lastTick > 240) {
-        lastTick = elapsed;
-        haptic(pct > 0.65 ? 'medium' : 'light');
-      }
-      if (pct >= 1) {
-        revealFal();
-      } else {
-        rafId = requestAnimationFrame(step);
-      }
+      if (el - lastTick > 240) { lastTick = el; haptic(pct > 0.6 ? 'medium' : 'light'); }
+      if (pct >= 1) reveal();
+      else raf = requestAnimationFrame(step);
     }
 
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       holding = true;
-      state.vortexMode = true;
       btn.classList.add('holding');
-      startTs = performance.now();
+      t0 = performance.now();
       lastTick = 0;
       haptic('light');
-      rafId = requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
     });
 
-    const releaseEarly = () => {
+    const release = () => {
       if (!holding) return;
-      const elapsed = performance.now() - startTs;
-      if (elapsed < 320) {
-        // Quick tap: smoothly auto-complete the golden bloom so tap-only users get the magic too!
-        const remaining = 420;
-        const t0 = performance.now();
-        const autoStep = (now) => {
-          const p = Math.min(1, (elapsed + (now - t0)) / (elapsed + remaining));
+      const el = performance.now() - t0;
+      if (el < 320) {
+        const s0 = performance.now();
+        const finish = (now) => {
+          const p = Math.min(1, (el + (now - s0)) / (el + 380));
           ring.style.strokeDashoffset = String(CIRC * (1 - p));
-          if (p >= 1) revealFal();
-          else rafId = requestAnimationFrame(autoStep);
+          if (p >= 1) reveal();
+          else raf = requestAnimationFrame(finish);
         };
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(autoStep);
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(finish);
       } else {
-        resetSeal();
+        reset();
       }
     };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', reset);
 
-    btn.addEventListener('pointerup', releaseEarly);
-    btn.addEventListener('pointercancel', resetSeal);
-    btn.addEventListener('pointerleave', () => {
-      if (holding && performance.now() - startTs >= 320) resetSeal();
+    $('falPlayBtn').addEventListener('click', () => {
+      if (state.falReel) playTrack(state.falReel, [state.falReel], 'فالِ آواز', !!state.falReel.audioUrl, true, true);
     });
-
-    $('falListenBtn').addEventListener('click', () => {
-      if (!state.falReel) return;
-      openPlayer(state.falReel, [state.falReel], 0, !!state.falReel.audioUrl, true);
-    });
-
     $('falShareBtn').addEventListener('click', () => {
-      if (!state.falReel) return;
-      shareReel(state.falReel, 'فالِ آواز من در گنجینهٔ خنیاگران:');
+      if (state.falReel) shareReel(state.falReel, 'فالِ آواز من در گنجینهٔ خنیاگران:');
     });
-
-    $('falRetryBtn').addEventListener('click', () => {
+    $('falAgainBtn').addEventListener('click', () => {
       haptic('selection');
-      $('falRevealState').classList.add('hidden');
-      $('falRitualState').classList.remove('hidden');
-      resetSeal();
+      $('falResultBox').classList.add('hidden');
+      $('falRitualBox').classList.remove('hidden');
+      reset();
     });
   }
 
-  // ==================== VIEW 4: KHALVAT (FAVS + POETS + MASTERS) ====================
-  function renderFavs() {
-    const favReels = state.reels.filter((r) => state.favs.has(r.id));
-    const list = $('favsList');
-    const empty = $('favsEmpty');
-    const head = $('favsHeaderRow');
-
-    if (!favReels.length) {
-      list.innerHTML = '';
-      head.classList.add('hidden');
-      empty.classList.remove('hidden');
-      return;
-    }
-
-    empty.classList.add('hidden');
-    head.classList.remove('hidden');
-    $('favsCountLabel').textContent = `${toFa(favReels.length)} آواز در خلوت تو`;
-    $('playFavRadioBtn').onclick = () => {
-      const playable = favReels.filter((r) => !!r.audioUrl);
-      if (!playable.length) return showToast('صوت کامل برای این آثار ثبت نشده');
-      openPlayer(playable[0], playable, 0, true);
-    };
-
-    list.innerHTML = favReels.map((r) => `
-      <button class="k-arch-card" data-rid="${esc(r.id)}" type="button">
-        <div class="mini-arch-thumb"><img src="${esc(r.cover)}" alt="" loading="lazy" /></div>
-        <div class="mini-arch-caption">${esc(r.firstLine)}</div>
-      </button>
-    `).join('');
-
-    list.querySelectorAll('.k-arch-card').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const r = state.byId.get(btn.dataset.rid);
-        if (r) openPlayer(r, favReels, favReels.indexOf(r), !!r.audioUrl);
-      });
-    });
-  }
-
-  function renderPoetsAndArtists() {
-    const poets = state.catalog.poets || [];
-    $('poetsCloud').innerHTML = poets.map((p) => {
-      const major = p.count >= 5 ? ' major' : '';
-      return `<button class="poet-star${major}" data-poet="${esc(p.name)}" type="button">${esc(p.name)} <small>${toFa(p.count)}</small></button>`;
-    }).join('');
-
-    $('poetsCloud').querySelectorAll('.poet-star').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const name = btn.dataset.poet;
-        haptic('light');
-        const ids = state.reels.filter((r) => r.poet === name).map((r) => r.id);
-        openScopedHall(`شعرِ ${name}`, ids);
-      });
-    });
-
-    const artists = state.catalog.artists || [];
-    $('artistsCloud').innerHTML = artists.map((a) => `
-      <button class="master-silk-btn" data-artist="${esc(a.name)}" type="button">
-        <span class="master-name">${esc(a.name)}</span>
-        <span class="master-role">${esc(a.role)} • ${toFa(a.count)} اثر</span>
-      </button>
-    `).join('');
-
-    $('artistsCloud').querySelectorAll('.master-silk-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const name = btn.dataset.artist;
-        haptic('light');
-        const ids = state.reels.filter((r) => (r.artists || []).includes(name)).map((r) => r.id);
-        openScopedHall(`همنوازی ${name}`, ids);
-      });
-    });
-
-    document.querySelectorAll('.k-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        haptic('selection');
-        document.querySelectorAll('.k-tab').forEach((t) => t.classList.toggle('active', t === tab));
-        const key = tab.dataset.ktab;
-        $('khalvatFavsPane').classList.toggle('active', key === 'favs');
-        $('khalvatPoetsPane').classList.toggle('active', key === 'poets');
-        $('khalvatArtistsPane').classList.toggle('active', key === 'artists');
-      });
-    });
-  }
-
-  // ==================== FULL-SCREEN LIVING SHAMSA PLAYER & AUDIO ====================
+  // ==================== SPOTIFY NOW PLAYING & STICKY MINI BAR ====================
   const audio = $('mainAudio');
 
-  function openPlayer(reel, queue = [], qIdx = 0, autoPlay = true, jumpToVerse = false) {
+  function playTrack(reel, queue = [], ctxName = 'گنجینهٔ خنیاگران', autoPlay = true, jumpToVerse = false, openSheet = true) {
     if (!reel) return;
     haptic('light');
-    state.playerOpen = true;
-    state.queue = queue.length ? queue : [reel];
-    state.queueIdx = qIdx >= 0 ? qIdx : 0;
 
-    const sameTrack = state.playingReel && state.playingReel.id === reel.id;
+    const same = state.playingReel && state.playingReel.id === reel.id;
     state.playingReel = reel;
-    ambient.setPalette(reel.aura, reel.aura2);
+    state.contextName = ctxName || 'گنجینهٔ خنیاگران';
+    if (queue && queue.length) state.queue = queue.slice();
+    else if (!state.queue.length) state.queue = [reel];
 
-    $('playerOverlay').classList.remove('hidden');
-    $('playerModeLabel').textContent = modeLabelOf(reel);
-    $('playerIdTag').textContent = reel.id;
-    $('playerCoverImg').src = reel.cover;
-    syncFavButtons();
+    recordRecent(reel.id);
 
+    // Update Home top wash & Now Playing dynamic Spotify color gradient!
+    const a = reel.aura || [82, 54, 34];
+    const rDark = Math.round(a[0] * 0.42), gDark = Math.round(a[1] * 0.42), bDark = Math.round(a[2] * 0.42);
+    $('homeAuraWash').style.background = `linear-gradient(180deg, rgba(${a[0]},${a[1]},${a[2]},0.48) 0%, rgba(14,14,17,0) 100%)`;
+    $('npBgGrad').style.background = `linear-gradient(180deg, rgb(${a[0]},${a[1]},${a[2]}) 0%, rgb(${rDark},${gDark},${bDark}) 46%, #0e0e11 100%)`;
+    $('npLyricsCard').style.background = `linear-gradient(145deg, rgb(${Math.min(255, Math.round(a[0] * 0.85))}, ${Math.min(255, Math.round(a[1] * 0.85))}, ${Math.min(255, Math.round(a[2] * 0.85))}), rgb(${rDark}, ${gDark}, ${bDark}))`;
+    $('miniBar').style.background = `rgb(${Math.max(28, rDark)}, ${Math.max(26, gDark)}, ${Math.max(30, bDark)})`;
+
+    // Populate Now Playing UI
+    $('npContextName').textContent = state.contextName;
+    $('npArtImg').src = artOf(reel);
+    $('npTitle').textContent = reel.firstLine || reel.title;
+    $('npSubtitle').textContent = [reel.vocalist, modeNameOf(reel), reel.poet].filter(Boolean).join(' • ');
+
+    // Lyrics Card
     const lines = reel.verseLines && reel.verseLines.length ? reel.verseLines : [reel.firstLine];
-    $('playerVerseBlock').innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('');
-    $('playerPoetLine').textContent = [reel.poet ? `شعر: ${reel.poet}` : '', reel.vocalist].filter(Boolean).join(' • ');
+    $('npLyricsBody').innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('');
+    $('npLyricsPoet').textContent = reel.poet ? `شعر: ${reel.poet}` : '';
 
-    // Specs
-    const specs = [];
-    if (reel.album) specs.push(['اثر', reel.album]);
-    if (reel.year) specs.push(['سال اجرا', toFa(reel.year)]);
-    if (reel.instrumentalists) specs.push(['همنوازان', reel.instrumentalists]);
-    if (reel.trackTitle) specs.push(['قطعه', reel.trackTitle]);
-    $('playerSpecs').innerHTML = specs
-      .map(([k, v]) => `<div class="spec-row"><span class="spec-key">${k}:</span><span>${esc(v)}</span></div>`)
+    // Credits Card
+    const creds = [];
+    if (reel.album) creds.push(['آلبوم / اثر', reel.album]);
+    if (reel.year) creds.push(['سال اجرا', toFa(reel.year)]);
+    creds.push(['دستگاه / آواز', modeNameOf(reel)]);
+    if (reel.instrumentalists) creds.push(['همنوازان', reel.instrumentalists]);
+    $('npCreditsList').innerHTML = creds
+      .map(([k, v]) => `<div class="sp-cred-row"><span class="sp-cred-k">${k}:</span><span>${esc(v)}</span></div>`)
       .join('');
 
-    // Comparative Archive
+    // Clickable Artist Pills inside Credits Card (real photos!)
+    const artChips = (reel.artists || []).map((name) => {
+      const obj = state.artistMap.get(name);
+      return `<button class="sp-artist-pill" data-npart="${esc(name)}" type="button">${obj && obj.photo ? `<img src="${esc(obj.photo)}" alt="" />` : ''}<span>${esc(name)}</span></button>`;
+    });
+    if (reel.poet) {
+      const po = state.poetMap.get(reel.poet);
+      artChips.push(`<button class="sp-artist-pill" data-nppoet="${esc(reel.poet)}" type="button">${po && po.photo ? `<img src="${esc(po.photo)}" alt="" />` : ''}<span>${esc(reel.poet)}</span></button>`);
+    }
+    $('npArtistChips').innerHTML = artChips.join('');
+    $('npArtistChips').querySelectorAll('[data-npart]').forEach((b) => {
+      b.addEventListener('click', () => { closeNowPlaying(); openArtistCollection(b.dataset.npart); });
+    });
+    $('npArtistChips').querySelectorAll('[data-nppoet]').forEach((b) => {
+      b.addEventListener('click', () => { closeNowPlaying(); openPoetCollection(b.dataset.nppoet); });
+    });
+
+    // Comparative Archive Card
     const alts = (reel.altIds || []).map((id) => state.byId.get(id)).filter(Boolean);
     if (alts.length) {
-      $('comparativeBlock').classList.remove('hidden');
-      $('comparativeList').innerHTML = alts.map((a) => `
-        <button class="comp-btn" data-rid="${esc(a.id)}" type="button">
-          <img src="${esc(a.cover)}" alt="" />
+      $('npCompCard').classList.remove('hidden');
+      $('npCompList').innerHTML = alts.map((x) => `
+        <button class="sp-comp-item" data-compid="${esc(x.id)}" type="button">
+          <img src="${esc(artOf(x))}" alt="" />
           <div>
-            <div style="font-size:12.5px;font-weight:700;color:var(--gold-bright)">${esc(modeLabelOf(a))}</div>
-            <div style="font-size:11px;color:var(--muted)">${esc(a.album || a.title)}</div>
+            <div style="font-size:13px;font-weight:700;color:var(--gold-bright)">${esc(modeNameOf(x))}</div>
+            <div style="font-size:11.5px;color:var(--text-sub)">${esc(x.album || x.title)}</div>
           </div>
         </button>
       `).join('');
-      $('comparativeList').querySelectorAll('.comp-btn').forEach((b) => {
+      $('npCompList').querySelectorAll('[data-compid]').forEach((b) => {
         b.addEventListener('click', () => {
-          const target = state.byId.get(b.dataset.rid);
-          if (target) openPlayer(target, [target, reel], 0, !!target.audioUrl, true);
+          const target = state.byId.get(b.dataset.compid);
+          if (target) playTrack(target, [target, reel], 'آرشیو تطبیقی', !!target.audioUrl, true, true);
         });
       });
     } else {
-      $('comparativeBlock').classList.add('hidden');
+      $('npCompCard').classList.add('hidden');
     }
 
-    // Channel & Share buttons
-    const ch = (state.catalog.brand && state.catalog.brand.telegramChannel) || 'khoniaagaran';
-    $('openChannelBtn').onclick = () => {
+    // Channel & Share links
+    const openCh = () => {
+      const ch = (state.catalog.brand && state.catalog.brand.telegramChannel) || 'khoniaagaran';
       const url = reel.telegramMsgId ? `https://t.me/${ch}/${reel.telegramMsgId}` : `https://t.me/${ch}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, '_blank');
     };
-    $('shareReelBtn').onclick = () => shareReel(reel);
+    $('npChannelBtn').onclick = openCh;
+    $('npChannelBtnAlt').onclick = openCh;
+    $('npShareBtn').onclick = () => shareReel(reel);
+    $('npShareLyricsBtn').onclick = () => shareReel(reel, 'بیت برگزیده از گنجینهٔ خنیاگران:');
 
-    // Audio area
+    // Audio wiring
     if (reel.audioUrl) {
-      $('playerAudioArea').classList.remove('hidden');
-      $('playerNoAudioBox').classList.add('hidden');
-
+      $('npAudioControls').classList.remove('hidden');
+      $('npNoAudioBox').classList.add('hidden');
       if (reel.verseStartSec != null) {
-        $('jumpVerseBtn').classList.remove('hidden');
-        $('jumpVerseTime').textContent = `(${fmtTime(reel.verseStartSec)})`;
+        $('npJumpVerseBtn').classList.remove('hidden');
+        $('npJumpVerseTime').textContent = `(${fmtTime(reel.verseStartSec)})`;
       } else {
-        $('jumpVerseBtn').classList.add('hidden');
+        $('npJumpVerseBtn').classList.add('hidden');
       }
 
-      if (!sameTrack || audio.src !== reel.audioUrl) {
+      if (!same || audio.src !== reel.audioUrl) {
         audio.src = reel.audioUrl;
-        $('audioStatusMsg').textContent = autoPlay ? 'در حال اتصال به آرشیو…' : '';
-        $('timeCurrent').textContent = '۰:۰۰';
-        $('timeTotal').textContent = reel.trackLengthSec ? fmtTime(reel.trackLengthSec) : '۰:۰۰';
-        updateTimelineUI(0, reel.trackLengthSec || 0);
+        $('npStatusTxt').textContent = autoPlay ? 'در حال بارگذاری…' : '';
+        updateSeekUI(0, reel.trackLengthSec || 0);
         state.pendingSeek = jumpToVerse && reel.verseStartSec != null ? reel.verseStartSec : null;
         if (autoPlay) {
-          audio.play().catch(() => {
-            $('audioStatusMsg').textContent = 'برای پخش، دکمهٔ ▶ را بزن';
-          });
+          audio.play().catch(() => { $('npStatusTxt').textContent = 'دکمهٔ پخش را بزن'; });
         }
       } else if (jumpToVerse && reel.verseStartSec != null) {
-        seekToSec(reel.verseStartSec);
+        seekTo(reel.verseStartSec);
         if (autoPlay) audio.play().catch(() => {});
       } else if (autoPlay && audio.paused) {
         audio.play().catch(() => {});
       }
-      updateMiniOrb();
     } else {
-      $('playerAudioArea').classList.add('hidden');
-      $('playerNoAudioBox').classList.remove('hidden');
+      $('npAudioControls').classList.add('hidden');
+      $('npNoAudioBox').classList.remove('hidden');
     }
 
+    // Mini Bar populate
+    $('miniBarArt').src = artOf(reel);
+    $('miniBarTitle').textContent = reel.firstLine;
+    $('miniBarSub').textContent = `${modeNameOf(reel)} • ${reel.poet || reel.vocalist}`;
+
+    syncFavUI();
+    refreshActiveTrackHighlight();
+    if (openSheet) openNowPlaying();
+    else updateMiniBarVisibility();
+  }
+
+  function openNowPlaying() {
+    state.npOpen = true;
+    $('nowPlaying').classList.remove('hidden');
+    $('npScroll').scrollTop = 0;
+    updateMiniBarVisibility();
     syncBackButton();
   }
 
-  function closePlayer() {
-    state.playerOpen = false;
-    $('playerOverlay').classList.add('hidden');
-    updateMiniOrb();
-    // Restore aura of active hall item if in hall view
-    if (state.view === 'hall' && state.hallList[state.hallIdx]) {
-      const r = state.hallList[state.hallIdx];
-      ambient.setPalette(r.aura, r.aura2);
-    }
+  function closeNowPlaying() {
+    state.npOpen = false;
+    $('nowPlaying').classList.add('hidden');
+    updateMiniBarVisibility();
     syncBackButton();
   }
 
-  function seekToSec(sec) {
+  function updateMiniBarVisibility() {
+    const show = !!(state.playingReel && state.playingReel.audioUrl && !state.npOpen);
+    $('miniBar').classList.toggle('hidden', !show);
+  }
+
+  function seekTo(sec) {
     const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
     const clamped = Math.max(0, dur ? Math.min(sec, dur - 0.5) : sec);
     if (audio.readyState >= 1) {
@@ -1107,367 +1146,232 @@
     } else {
       state.pendingSeek = clamped;
     }
-    updateTimelineUI(clamped, dur);
+    updateSeekUI(clamped, dur);
   }
 
-  function updateTimelineUI(curSec, durSec) {
-    const pct = durSec > 0 ? Math.max(0, Math.min(100, (curSec / durSec) * 100)) : 0;
-    $('timelineFill').style.width = `${pct}%`;
-    $('timelineThumb').style.left = `${pct}%`;
-    $('timeCurrent').textContent = fmtTime(curSec);
-    if (durSec > 0) $('timeTotal').textContent = fmtTime(durSec);
+  function updateSeekUI(cur, dur) {
+    const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+    $('npSeekFill').style.width = `${pct}%`;
+    $('npSeekThumb').style.left = `${pct}%`;
+    $('miniBarProgress').style.width = `${pct}%`;
+    $('npTimeCur').textContent = fmtTime(cur);
+    if (dur > 0) $('npTimeDur').textContent = fmtTime(dur);
 
-    const beacon = $('timelineVerseBeacon');
+    const beacon = $('npVerseBeacon');
     const vs = state.playingReel && state.playingReel.verseStartSec;
-    if (vs != null && durSec > 0 && vs <= durSec) {
+    if (vs != null && dur > 0 && vs <= dur) {
       beacon.classList.remove('hidden');
-      beacon.style.left = `${(vs / durSec) * 100}%`;
+      beacon.style.left = `${(vs / dur) * 100}%`;
     } else {
       beacon.classList.add('hidden');
     }
   }
 
-  function updatePlayUI(playing) {
+  function setPlayVisuals(playing) {
     state.isPlaying = playing;
-    $('playPauseIcon').textContent = playing ? '❚❚' : '▶';
-    $('shamsaPlayerStage').classList.toggle('playing', playing);
-    $('miniOrbToggle').textContent = playing ? '❚❚' : '▶';
-    $('miniOrb').classList.toggle('paused', !playing);
-    updateMiniOrb();
+    $('npPlayIcon').textContent = playing ? '❚❚' : '▶';
+    $('miniBarPlay').textContent = playing ? '❚❚' : '▶';
+    $('npArtFrame').classList.toggle('paused', !playing);
+    refreshActiveTrackHighlight();
   }
 
-  function updateMiniOrb() {
-    const orb = $('miniOrb');
-    if (state.playingReel && state.playingReel.audioUrl && !state.playerOpen && (state.isPlaying || audio.currentTime > 0)) {
-      orb.classList.remove('hidden');
-      $('miniOrbImg').src = state.playingReel.cover;
-      $('miniOrbVerse').textContent = state.playingReel.firstLine;
-      $('miniOrbSub').textContent = `${modeLabelOf(state.playingReel)} • ${state.playingReel.poet || ''}`;
+  function stepQueue(delta) {
+    const playable = state.queue.filter((r) => !!r.audioUrl);
+    if (!playable.length) return;
+    let next;
+    if (state.shuffle && playable.length > 1) {
+      next = playable[Math.floor(Math.random() * playable.length)];
     } else {
-      orb.classList.add('hidden');
+      const idx = state.playingReel ? playable.findIndex((r) => r.id === state.playingReel.id) : 0;
+      next = playable[(idx + delta + playable.length) % playable.length];
     }
+    playTrack(next, playable, state.contextName, true, false, state.npOpen);
   }
 
-  function bindAudioEvents() {
+  function bindAudio() {
     audio.addEventListener('loadedmetadata', () => {
-      $('audioStatusMsg').textContent = '';
+      $('npStatusTxt').textContent = '';
       if (state.pendingSeek != null) {
         audio.currentTime = Math.min(state.pendingSeek, Math.max(0, audio.duration - 1));
         state.pendingSeek = null;
       }
-      updateTimelineUI(audio.currentTime, audio.duration);
+      updateSeekUI(audio.currentTime, audio.duration);
     });
-    audio.addEventListener('playing', () => {
-      $('audioStatusMsg').textContent = '';
-      updatePlayUI(true);
-    });
-    audio.addEventListener('waiting', () => {
-      $('audioStatusMsg').textContent = 'در حال بارگذاری صوت…';
-    });
-    audio.addEventListener('pause', () => updatePlayUI(false));
-    audio.addEventListener('error', () => {
-      $('audioStatusMsg').textContent = 'خطا در اتصال صوتی؛ دوباره تلاش کن';
-      updatePlayUI(false);
-    });
+    audio.addEventListener('playing', () => { $('npStatusTxt').textContent = ''; setPlayVisuals(true); });
+    audio.addEventListener('waiting', () => { $('npStatusTxt').textContent = 'در حال دریافت صوت…'; });
+    audio.addEventListener('pause', () => setPlayVisuals(false));
+    audio.addEventListener('error', () => { $('npStatusTxt').textContent = 'خطا در اتصال صوتی'; setPlayVisuals(false); });
     audio.addEventListener('timeupdate', () => {
       const dur = Number.isFinite(audio.duration) ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
-      updateTimelineUI(audio.currentTime, dur);
+      updateSeekUI(audio.currentTime, dur);
     });
-    audio.addEventListener('ended', () => playNextInQueue(1));
+    audio.addEventListener('ended', () => {
+      if (state.repeat) { seekTo(0); audio.play().catch(() => {}); }
+      else stepQueue(1);
+    });
 
-    $('playerCloseBtn').addEventListener('click', closePlayer);
-    $('playerFavBtn').addEventListener('click', () => state.playingReel && toggleFav(state.playingReel.id));
+    $('npCloseBtn').addEventListener('click', closeNowPlaying);
+    $('npFavBtn').addEventListener('click', () => state.playingReel && toggleFav(state.playingReel.id));
+    $('miniBarFav').addEventListener('click', (e) => { e.stopPropagation(); state.playingReel && toggleFav(state.playingReel.id); });
+    $('miniBarOpen').addEventListener('click', openNowPlaying);
 
-    $('playPauseBtn').addEventListener('click', () => {
+    const togglePlay = () => {
       haptic('light');
       if (audio.paused) audio.play().catch(() => {});
       else audio.pause();
+    };
+    $('npPlayBtn').addEventListener('click', togglePlay);
+    $('miniBarPlay').addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    $('npPrevBtn').addEventListener('click', () => stepQueue(-1));
+    $('npNextBtn').addEventListener('click', () => stepQueue(1));
+    $('npShuffleBtn').addEventListener('click', () => {
+      state.shuffle = !state.shuffle;
+      $('npShuffleBtn').classList.toggle('active', state.shuffle);
+      haptic('selection');
+      showToast(state.shuffle ? 'پخش تصادفی روشن شد' : 'پخش تصادفی خاموش شد');
     });
-    $('miniOrbToggle').addEventListener('click', (e) => {
-      e.stopPropagation();
-      haptic('light');
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
+    $('npRepeatBtn').addEventListener('click', () => {
+      state.repeat = !state.repeat;
+      $('npRepeatBtn').classList.toggle('active', state.repeat);
+      haptic('selection');
+      showToast(state.repeat ? 'تکرار همین اثر روشن شد' : 'تکرار خاموش شد');
     });
-    $('miniOrbOpen').addEventListener('click', () => {
-      if (state.playingReel) openPlayer(state.playingReel, state.queue, state.queueIdx, false);
-    });
-
-    $('seekBackBtn').addEventListener('click', () => { haptic('selection'); seekToSec(audio.currentTime - 15); });
-    $('seekFwdBtn').addEventListener('click', () => { haptic('selection'); seekToSec(audio.currentTime + 15); });
-    $('prevTrackBtn').addEventListener('click', () => playNextInQueue(-1));
-    $('nextTrackBtn').addEventListener('click', () => playNextInQueue(1));
-
-    $('jumpVerseBtn').addEventListener('click', () => {
+    $('npJumpVerseBtn').addEventListener('click', () => {
       if (!state.playingReel || state.playingReel.verseStartSec == null) return;
       haptic('medium');
-      seekToSec(state.playingReel.verseStartSec);
+      seekTo(state.playingReel.verseStartSec);
       if (audio.paused) audio.play().catch(() => {});
       showToast(`پرش به بیت در ${fmtTime(state.playingReel.verseStartSec)}`);
     });
 
-    // Seek bar interaction
-    const bar = $('timelineBar');
-    const handleSeek = (e) => {
-      const rect = bar.getBoundingClientRect();
+    $('npSeekBar').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
       const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
-      if (dur > 0) seekToSec(pct * dur);
-    };
-    bar.addEventListener('click', handleSeek);
-  }
-
-  function playNextInQueue(step) {
-    const playable = state.queue.filter((r) => !!r.audioUrl);
-    if (!playable.length) return;
-    const curPos = state.playingReel ? playable.findIndex((r) => r.id === state.playingReel.id) : 0;
-    const nextIdx = (curPos + step + playable.length) % playable.length;
-    haptic('light');
-    openPlayer(playable[nextIdx], playable, nextIdx, true);
+      if (dur > 0) seekTo(pct * dur);
+    });
   }
 
   function shareReel(reel, prefix = '') {
     const bot = (state.catalog.brand && state.catalog.brand.telegramBot) || 'khoniagaran_bot';
     const appShort = (state.catalog.brand && state.catalog.brand.miniAppShortName) || 'app';
     const link = `https://t.me/${bot}/${appShort}?startapp=${encodeURIComponent(reel.id)}`;
-    const text = [prefix, `«${reel.firstLine}»`, `${reel.vocalist} — ${modeLabelOf(reel)}`].filter(Boolean).join('\n');
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
-    if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+    const text = [prefix, `«${reel.firstLine}»`, `${reel.vocalist} — ${modeNameOf(reel)}`].filter(Boolean).join('\n');
+    const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
     else if (navigator.share) navigator.share({ title: 'خنیاگران', text, url: link }).catch(() => {});
     else {
       navigator.clipboard && navigator.clipboard.writeText(`${text}\n${link}`);
-      showToast('لینک اثر کپی شد ✦');
+      showToast('لینک اثر کپی شد');
     }
   }
 
-  // ==================== GLASS SPOTLIGHT SEARCH ====================
-  function openSpotlight() {
-    haptic('light');
-    state.spotlightOpen = true;
-    $('spotlightOverlay').classList.remove('hidden');
-    renderSpotlightResults();
-    setTimeout(() => $('spotlightInput').focus(), 120);
-    syncBackButton();
-  }
-
-  function closeSpotlight() {
-    state.spotlightOpen = false;
-    $('spotlightOverlay').classList.add('hidden');
-    $('spotlightInput').blur();
-    syncBackButton();
-  }
-
-  function renderSpotlightResults() {
-    const q = normFa($('spotlightInput').value);
-    $('spotlightClearBtn').classList.toggle('hidden', !q);
-
-    const res = state.reels.filter((r) => {
-      if (state.spotFilter === 'audio' && !r.audioUrl) return false;
-      if (!['all', 'audio'].includes(state.spotFilter) && !(r.moods || []).includes(state.spotFilter)) return false;
-      if (!q) return true;
-      const hay = normFa(
-        `${r.id} ${r.num} ${r.firstLine} ${(r.verseLines || []).join(' ')} ${r.poet} ${r.album} ${r.instrumentalists} ${modeLabelOf(r)}`
-      );
-      return hay.includes(q);
-    });
-
-    $('spotlightMeta').textContent = `${toFa(res.length)} نتیجه در گنجینه`;
-    $('spotlightResults').innerHTML = res.slice(0, 45).map((r) => `
-      <button class="spot-row" data-rid="${esc(r.id)}" type="button">
-        <img src="${esc(r.cover)}" alt="" loading="lazy" />
-        <div class="spot-row-body">
-          <div class="spot-row-verse">${esc(r.firstLine)}</div>
-          <div class="spot-row-sub">${esc([r.id, modeLabelOf(r), r.poet].filter(Boolean).join(' • '))}${r.audioUrl ? ' • 🎧' : ''}</div>
-        </div>
-      </button>
-    `).join('');
-
-    $('spotlightResults').querySelectorAll('.spot-row').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const r = state.byId.get(btn.dataset.rid);
-        closeSpotlight();
-        if (!r) return;
-        // Jump straight to this reel in the 3D Mehrab gallery!
-        state.customScope = null;
-        state.mood = 'all';
-        switchView('hall');
-        const idx = state.reels.findIndex((x) => x.id === r.id);
-        applyHallFilter(idx >= 0 ? idx : 0);
-      });
-    });
-  }
-
-  function bindSpotlight() {
-    $('openSpotlightBtn').addEventListener('click', openSpotlight);
-    $('spotlightCloseBtn').addEventListener('click', closeSpotlight);
-    $('spotlightInput').addEventListener('input', renderSpotlightResults);
-    $('spotlightClearBtn').addEventListener('click', () => {
-      $('spotlightInput').value = '';
-      renderSpotlightResults();
-      $('spotlightInput').focus();
-    });
-    $('spotlightFilters').querySelectorAll('.spot-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        haptic('selection');
-        state.spotFilter = chip.dataset.sf;
-        $('spotlightFilters').querySelectorAll('.spot-chip').forEach((c) => c.classList.toggle('active', c === chip));
-        renderSpotlightResults();
-      });
-    });
-  }
-
-  // ==================== NAVIGATION & TELEGRAM BACK BUTTON ====================
-  function switchView(viewName) {
-    state.view = viewName;
-    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
-    document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
-
-    if (viewName === 'hall' && state.hallList[state.hallIdx]) {
-      const r = state.hallList[state.hallIdx];
-      ambient.setPalette(r.aura, r.aura2);
-    } else if (viewName === 'radif') {
-      const m = (state.catalog.radif || [])[state.astroIdx];
-      if (m) {
-        const pal = MODE_AURA[m.id] || [[34, 68, 138], [218, 174, 86]];
-        ambient.setPalette(pal[0], pal[1]);
-      }
-    } else if (viewName === 'fal') {
-      ambient.setPalette([74, 46, 128], [238, 192, 92]);
-    } else if (viewName === 'khalvat') {
-      ambient.setPalette([28, 72, 114], [224, 178, 92]);
-      renderFavs();
-    }
+  // ==================== NAVIGATION & DEEP LINKS ====================
+  function switchTab(tabName) {
+    state.tab = tabName;
+    closeCollection();
+    document.querySelectorAll('.sp-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    document.querySelectorAll('.sp-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    if (tabName === 'library') renderLibrary();
     syncBackButton();
   }
 
   function syncBackButton() {
     if (!tg || !tg.BackButton) return;
-    if (state.playerOpen || state.spotlightOpen || state.view !== 'hall' || state.customScope) {
-      tg.BackButton.show();
-    } else {
-      tg.BackButton.hide();
-    }
+    if (state.npOpen || state.collection || state.tab !== 'home') tg.BackButton.show();
+    else tg.BackButton.hide();
   }
 
-  function bindNavigation() {
-    document.querySelectorAll('.dock-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+  function bindNav() {
+    document.querySelectorAll('.sp-nav-btn').forEach((b) => {
+      b.addEventListener('click', () => {
         haptic('selection');
-        switchView(btn.dataset.view);
+        switchTab(b.dataset.tab);
       });
     });
 
-    $('brandHomeBtn').addEventListener('click', () => {
-      haptic('selection');
-      state.customScope = null;
-      state.mood = 'all';
-      switchView('hall');
-      applyHallFilter(0);
+    $('homePills').querySelectorAll('.sp-pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        haptic('selection');
+        state.homeFilter = p.dataset.hf;
+        $('homePills').querySelectorAll('.sp-pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderHome();
+      });
     });
 
-    $('radioShuffleBtn').addEventListener('click', () => {
-      const playable = state.hallList.filter((r) => !!r.audioUrl);
-      const src = playable.length ? playable : state.reels.filter((r) => !!r.audioUrl);
-      if (!src.length) return showToast('اثری برای پخش رادیویی یافت نشد');
-      const shuffled = src.slice().sort(() => Math.random() - 0.5);
-      haptic('medium');
-      showToast('رادیوی تصادفی خنیاگران روشن شد ✦');
-      openPlayer(shuffled[0], shuffled, 0, true);
+    $('libPills').querySelectorAll('.sp-pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        haptic('selection');
+        state.libFilter = p.dataset.lf;
+        $('libPills').querySelectorAll('.sp-pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderLibrary();
+      });
+    });
+
+    $('colBackBtn').addEventListener('click', () => { haptic('selection'); closeCollection(); });
+    $('homeAvatarBtn').addEventListener('click', () => { haptic('selection'); switchTab('library'); });
+
+    $('searchInput').addEventListener('input', renderSearchResults);
+    $('searchClearBtn').addEventListener('click', () => {
+      $('searchInput').value = '';
+      renderSearchResults();
+      $('searchInput').focus();
     });
 
     if (tg && tg.BackButton) {
       tg.BackButton.onClick(() => {
-        if (state.spotlightOpen) return closeSpotlight();
-        if (state.playerOpen) return closePlayer();
-        if (state.customScope) {
-          state.customScope = null;
-          return applyHallFilter(0);
-        }
-        if (state.view !== 'hall') return switchView('hall');
+        if (state.npOpen) return closeNowPlaying();
+        if (state.collection) return closeCollection();
+        if (state.tab !== 'home') return switchTab('home');
       });
     }
-
-    // Desktop keyboard support
-    window.addEventListener('keydown', (e) => {
-      if (state.spotlightOpen) {
-        if (e.key === 'Escape') closeSpotlight();
-        return;
-      }
-      if (state.playerOpen) {
-        if (e.key === 'Escape') closePlayer();
-        return;
-      }
-      if (state.view === 'hall') {
-        if (e.key === 'ArrowLeft') goMehrab(1);
-        if (e.key === 'ArrowRight') goMehrab(-1);
-      }
-    });
   }
 
-  // ==================== DEEP LINK ROUTER ====================
   function handleDeepLink() {
     const params = new URLSearchParams(window.location.search);
-    const startParam =
+    const sp =
       (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
       params.get('startapp') ||
       params.get('tgWebAppStartParam') ||
       '';
-    if (!startParam) return;
-
-    const sp = startParam.trim();
-    if (sp === 'fal') {
-      switchView('fal');
-    } else if (sp.startsWith('mode_')) {
-      const mid = sp.slice(5);
-      const idx = (state.catalog.radif || []).findIndex((m) => m.id === mid);
-      if (idx >= 0) {
-        switchView('radif');
-        selectAstrolabeMode(idx);
-      }
-    } else {
-      const reel = state.byId.get(sp.toUpperCase()) || state.byId.get(sp);
-      if (reel) {
-        const idx = state.reels.indexOf(reel);
-        applyHallFilter(idx >= 0 ? idx : 0);
-        setTimeout(() => openPlayer(reel, state.reels, idx, false, true), 450);
-      }
+    if (!sp) return;
+    const clean = sp.trim();
+    if (clean === 'fal') return switchTab('fal');
+    if (clean.startsWith('mode_')) {
+      const m = state.radifMap.get(clean.slice(5));
+      if (m) return openModeCollection(m);
     }
+    const r = state.byId.get(clean.toUpperCase()) || state.byId.get(clean);
+    if (r) playTrack(r, state.reels, 'لینک مستقیم', false, true, true);
   }
 
   // ==================== BOOT ====================
   async function boot() {
     try {
-      const resp = await fetch('data/catalog.json?v=2.1');
+      const resp = await fetch('data/catalog.json?v=3.0');
       const data = await resp.json();
       state.catalog = data;
       state.reels = data.reels || [];
       state.reels.forEach((r) => state.byId.set(r.id, r));
       (data.radif || []).forEach((m) => state.radifMap.set(m.id, m));
+      (data.artists || []).forEach((a) => state.artistMap.set(a.name, a));
+      (data.poets || []).forEach((p) => state.poetMap.set(p.name, p));
 
-      loadFavs();
-      bindMehrabGestures();
-      bindAudioEvents();
-      bindFalRitual();
-      bindSpotlight();
-      bindNavigation();
-      renderPoetsAndArtists();
-      initAstrolabe();
-      applyHallFilter(0);
+      if (data.brand && data.brand.vocalistPhoto) {
+        $('homeBrandAvatar').src = data.brand.vocalistPhoto;
+      }
+
+      loadStorage();
+      bindNav();
+      bindAudio();
+      bindFal();
+      renderHome();
+      renderRadifGenreGrid();
+      renderLibrary();
       handleDeepLink();
-
-      // Dismiss cinematic splash gracefully
-      setTimeout(() => {
-        const sp = $('splashOverlay');
-        if (sp) {
-          sp.classList.add('fade-out');
-          setTimeout(() => sp.remove(), 800);
-        }
-      }, 950);
     } catch (err) {
       console.error('Boot error:', err);
-      const sp = $('splashOverlay');
-      if (sp) sp.remove();
-      showToast('خطا در بارگذاری گنجینه؛ صفحه را تازه کنید');
+      showToast('خطا در بارگذاری گنجینه');
     }
   }
 
