@@ -131,6 +131,7 @@
   }
   const state = {
     catalog: null,
+    poems: {},
     reels: [],
     byId: new Map(),
     radifMap: new Map(),
@@ -144,6 +145,7 @@
     recent: [], // array of reel IDs (most recent first)
     // Player
     npOpen: false,
+    lmOpen: false,
     playingReel: null,
     contextName: 'گنجینهٔ خنیاگران',
     queue: [],
@@ -1105,6 +1107,7 @@
     $('homeAuraWash').style.background = `linear-gradient(180deg, rgba(${a[0]},${a[1]},${a[2]},0.48) 0%, rgba(14,14,17,0) 100%)`;
     $('npBgGrad').style.background = `linear-gradient(180deg, rgb(${a[0]},${a[1]},${a[2]}) 0%, rgb(${rDark},${gDark},${bDark}) 46%, #0e0e11 100%)`;
     $('npLyricsCard').style.background = `linear-gradient(145deg, rgb(${Math.min(255, Math.round(a[0] * 0.85))}, ${Math.min(255, Math.round(a[1] * 0.85))}, ${Math.min(255, Math.round(a[2] * 0.85))}), rgb(${rDark}, ${gDark}, ${bDark}))`;
+    $('lyricsModal').style.background = `linear-gradient(180deg, rgb(${Math.min(255, Math.round(a[0] * 0.88))}, ${Math.min(255, Math.round(a[1] * 0.88))}, ${Math.min(255, Math.round(a[2] * 0.88))}) 0%, rgb(${rDark}, ${gDark}, ${bDark}) 65%, #111116 100%)`;
     $('miniBar').style.background = `rgb(${Math.max(28, rDark)}, ${Math.max(26, gDark)}, ${Math.max(30, bDark)})`;
 
     // Populate Now Playing UI
@@ -1113,10 +1116,8 @@
     $('npTitle').textContent = reel.firstLine || reel.title;
     $('npSubtitle').textContent = [reel.vocalist, modeNameOf(reel), reel.poet].filter(Boolean).join(' • ');
 
-    // Lyrics Card
-    const lines = reel.verseLines && reel.verseLines.length ? reel.verseLines : [reel.firstLine];
-    $('npLyricsBody').innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('');
-    $('npLyricsPoet').textContent = reel.poet ? `شعر: ${reel.poet}` : '';
+    // Lyrics Card (Full Complete Poem with internal scroll + featured couplet bookmark!)
+    renderLyricsForReel(reel);
 
     // Credits Card
     const creds = [];
@@ -1221,6 +1222,73 @@
     else updateMiniBarVisibility();
   }
 
+  function buildCoupletsHtml(couplets, featuredIdx) {
+    return couplets
+      .map((c, idx) => {
+        const isFeat = idx === featuredIdx && couplets.length > 1;
+        const h1 = c[0] ? `<div class="sp-hem-1">${esc(c[0])}</div>` : '';
+        const h2 = c[1] ? `<div class="sp-hem-2">${esc(c[1])}</div>` : '';
+        return `<div class="sp-couplet${isFeat ? ' is-featured' : ''}" data-cidx="${idx}">${h1}${h2}</div>`;
+      })
+      .join('');
+  }
+
+  function renderLyricsForReel(reel) {
+    const poem = state.poems && state.poems[reel.id];
+    const fallbackLines = reel.verseLines && reel.verseLines.length ? reel.verseLines : [reel.firstLine];
+    const couplets = poem && poem.c && poem.c.length ? poem.c : [fallbackLines];
+    const featuredIdx = poem && typeof poem.f === 'number' ? poem.f : 0;
+    const isFull = couplets.length > 1;
+
+    $('npLyricsHeading').textContent = isFull ? 'متن کامل شعر' : 'متن شعر';
+    const numEl = $('npLyricsPoemNum');
+    if (poem && poem.t) {
+      numEl.textContent = toFa(poem.t);
+      numEl.classList.remove('hidden');
+    } else {
+      numEl.classList.add('hidden');
+    }
+
+    const html = buildCoupletsHtml(couplets, featuredIdx);
+    $('npLyricsBody').innerHTML = html;
+    $('lmBody').innerHTML = html;
+
+    const sc = $('npLyricsScroll');
+    sc.classList.toggle('has-scroll', couplets.length >= 4);
+    sc.scrollTop = 0;
+
+    const poetMeta = [reel.poet ? `شعر: ${reel.poet}` : '', isFull ? `(${toFa(couplets.length)} بیت)` : ''].filter(Boolean).join('  ');
+    $('npLyricsPoet').textContent = poetMeta;
+
+    const jumpBtn = $('npScrollFeaturedBtn');
+    jumpBtn.classList.toggle('hidden', !(isFull && featuredIdx > 0));
+    jumpBtn.onclick = () => {
+      haptic('selection');
+      const target = sc.querySelector(`.sp-couplet[data-cidx="${featuredIdx}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // Full-Screen Lyrics Modal metadata
+    $('lmTitle').textContent = reel.firstLine || 'متن کامل شعر';
+    $('lmSub').textContent = [reel.poet, poem && poem.t ? toFa(poem.t) : modeNameOf(reel)].filter(Boolean).join(' • ');
+    $('lmJumpVerseBtn').classList.toggle('hidden', !(reel.audioUrl && reel.verseStartSec != null));
+    $('lmAudioDock').classList.toggle('hidden', !reel.audioUrl);
+  }
+
+  function openLyricsModal() {
+    haptic('light');
+    state.lmOpen = true;
+    $('lyricsModal').classList.remove('hidden');
+    $('lmScroll').scrollTop = 0;
+    syncBackButton();
+  }
+
+  function closeLyricsModal() {
+    state.lmOpen = false;
+    $('lyricsModal').classList.add('hidden');
+    syncBackButton();
+  }
+
   function openNowPlaying() {
     state.npOpen = true;
     $('nowPlaying').classList.remove('hidden');
@@ -1258,7 +1326,9 @@
     $('npSeekFill').style.width = `${pct}%`;
     $('npSeekThumb').style.left = `${pct}%`;
     $('miniBarProgress').style.width = `${pct}%`;
+    $('lmProgFill').style.width = `${pct}%`;
     $('npTimeCur').textContent = fmtTime(cur);
+    $('lmTime').textContent = fmtTime(cur);
     if (dur > 0) $('npTimeDur').textContent = fmtTime(dur);
 
     const beacon = $('npVerseBeacon');
@@ -1275,6 +1345,7 @@
     state.isPlaying = playing;
     $('npPlayIcon').textContent = playing ? '❚❚' : '▶';
     $('miniBarPlay').textContent = playing ? '❚❚' : '▶';
+    $('lmPlayBtn').textContent = playing ? '❚❚' : '▶';
     $('npArtFrame').classList.toggle('paused', !playing);
     refreshActiveTrackHighlight();
   }
@@ -1326,6 +1397,17 @@
     };
     $('npPlayBtn').addEventListener('click', togglePlay);
     $('miniBarPlay').addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    $('lmPlayBtn').addEventListener('click', togglePlay);
+    $('npExpandLyricsBtn').addEventListener('click', openLyricsModal);
+    $('lmCloseBtn').addEventListener('click', closeLyricsModal);
+    $('lmShareBtn').addEventListener('click', () => state.playingReel && shareReel(state.playingReel, 'شعر برگزیده از گنجینهٔ خنیاگران:'));
+    $('lmJumpVerseBtn').addEventListener('click', () => {
+      if (!state.playingReel || state.playingReel.verseStartSec == null) return;
+      haptic('medium');
+      seekTo(state.playingReel.verseStartSec);
+      if (audio.paused) audio.play().catch(() => {});
+      showToast(`پرش به بیت در ${fmtTime(state.playingReel.verseStartSec)}`);
+    });
     $('npPrevBtn').addEventListener('click', () => stepQueue(-1));
     $('npNextBtn').addEventListener('click', () => stepQueue(1));
     $('npShuffleBtn').addEventListener('click', () => {
@@ -1416,7 +1498,7 @@
 
   function syncBackButton() {
     if (!tg || !tg.BackButton) return;
-    if (state.npOpen || state.collection || state.tab !== 'home') tg.BackButton.show();
+    if (state.lmOpen || state.npOpen || state.collection || state.tab !== 'home') tg.BackButton.show();
     else tg.BackButton.hide();
   }
 
@@ -1458,6 +1540,7 @@
 
     if (tg && tg.BackButton) {
       tg.BackButton.onClick(() => {
+        if (state.lmOpen) return closeLyricsModal();
         if (state.npOpen) return closeNowPlaying();
         if (state.collection) return closeCollection();
         if (state.tab !== 'home') return switchTab('home');
@@ -1486,8 +1569,14 @@
   // ==================== BOOT ====================
   async function boot() {
     try {
-      const resp = await fetch('data/catalog.json?v=3.4');
+      const [resp, poemsResp] = await Promise.all([
+        fetch('data/catalog.json?v=3.5'),
+        fetch('data/poems.json?v=3.5').catch(() => null),
+      ]);
       const data = await resp.json();
+      if (poemsResp && poemsResp.ok) {
+        try { state.poems = await poemsResp.json(); } catch (_) {}
+      }
       state.catalog = data;
       state.reels = data.reels || [];
       state.reels.forEach((r) => state.byId.set(r.id, r));

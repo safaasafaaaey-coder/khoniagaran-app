@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.4" />
+  <link rel="stylesheet" href="styles.css?v=3.5" />
 </head>
 <body>
   <div id="app" class="sp-app">
@@ -332,14 +332,25 @@
         <button id="npChannelBtnAlt" class="sp-gold-btn sm" type="button">🎬 تماشای ریلز در کانال</button>
       </div>
 
-      <!-- SPOTIFY LYRICS CARD (Colored dynamically from album art, large IranNastaliq!) -->
+      <!-- SPOTIFY LYRICS CARD (Full Complete Poem • Clean Regular Font • Internal Scroll + Expand!) -->
       <div id="npLyricsCard" class="sp-lyrics-card">
         <div class="sp-card-head">
-          <span>متن شعر</span>
-          <button id="npShareLyricsBtn" class="sp-card-chip" type="button">اشتراک شعر</button>
+          <div class="sp-lyrics-head-title">
+            <span id="npLyricsHeading">متن کامل شعر</span>
+            <span id="npLyricsPoemNum" class="sp-lyrics-num hidden"></span>
+          </div>
+          <div class="sp-lyrics-head-btns">
+            <button id="npExpandLyricsBtn" class="sp-card-chip" type="button" aria-label="تمام‌صفحه کردن شعر">⤢ تمام‌صفحه</button>
+            <button id="npShareLyricsBtn" class="sp-card-chip" type="button">اشتراک</button>
+          </div>
         </div>
-        <div id="npLyricsBody" class="sp-lyrics-body"></div>
-        <div id="npLyricsPoet" class="sp-lyrics-poet"></div>
+        <div id="npLyricsScroll" class="sp-lyrics-scroll">
+          <div id="npLyricsBody" class="sp-lyrics-body"></div>
+        </div>
+        <div class="sp-lyrics-footer">
+          <span id="npLyricsPoet" class="sp-lyrics-poet"></span>
+          <button id="npScrollFeaturedBtn" class="sp-lyrics-jump hidden" type="button">📍 بیتِ برگزیده</button>
+        </div>
       </div>
 
       <!-- SPOTIFY CREDITS & ARTISTS CARD -->
@@ -357,12 +368,46 @@
     </div>
   </div>
 
+  <!-- ================= FULL-SCREEN SPOTIFY LYRICS READER ================= -->
+  <div id="lyricsModal" class="sp-lyrics-modal hidden" role="dialog" aria-modal="true" aria-label="متن کامل شعر">
+    <div class="sp-lm-header">
+      <button id="lmCloseBtn" class="sp-np-topbtn" type="button" aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+      <div class="sp-lm-titles">
+        <div id="lmTitle" class="sp-lm-title">متن کامل شعر</div>
+        <div id="lmSub" class="sp-lm-sub"></div>
+      </div>
+      <button id="lmShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
+          <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="lmScroll" class="sp-lm-scroll">
+      <div id="lmBody" class="sp-lm-body"></div>
+    </div>
+
+    <div id="lmAudioDock" class="sp-lm-dock">
+      <div class="sp-lm-prog"><div id="lmProgFill" class="sp-lm-prog-fill"></div></div>
+      <div class="sp-lm-controls">
+        <button id="lmJumpVerseBtn" class="sp-card-chip hidden" type="button">📍 پرش به بیت</button>
+        <button id="lmPlayBtn" class="sp-lm-play" type="button" aria-label="پخش یا توقف">▶</button>
+        <span id="lmTime" class="sp-lm-time">۰:۰۰</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="sp-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=3.4"></script>
+  <script src="app.js?v=3.5"></script>
 </body>
 </html>
