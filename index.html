@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050914" />
+  <title>خنیاگران | تالارِ آوازِ اصیلِ ایرانی</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle Persian Girih Background Lattice -->
+  <div class="bg-lattice" aria-hidden="true"></div>
+  <div class="bg-aura bg-aura-1" aria-hidden="true"></div>
+  <div class="bg-aura bg-aura-2" aria-hidden="true"></div>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="brand-wrap" onclick="switchView('home')">
+      <div class="brand-emblem">
+        <img src="assets/logo.png" alt="خنیاگران" />
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">خنیاگران</div>
+        <div class="brand-tag">تالارِ آوازِ اصیلِ ایرانی</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-radio-btn" id="hdr-radio-btn" onclick="startRadio('all')" title="رادیو خنیاگران">
+        <span class="radio-dot"></span>
+        <span>رادیو</span>
+      </button>
+      <span class="hdr-stats" id="hdr-stats">...</span>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Stage -->
+  <main class="app-main" id="app-main">
+
+    <!-- VIEW 1: HOME (تالار) -->
+    <section class="view active" id="view-home">
+      <!-- Daily Spotlight Card -->
+      <div class="spotlight-card" id="spotlight-card"></div>
+
+      <!-- Quick Action Pair: Fal-e Hafez + Radio -->
+      <div class="quick-duo">
+        <button class="duo-card duo-fal" onclick="switchView('fal')">
+          <span class="duo-ico">🔮</span>
+          <div class="duo-txt">
+            <strong>فالِ آواز با حافظ</strong>
+            <span>نیت کن و آوازت را بشنو</span>
+          </div>
+        </button>
+        <button class="duo-card duo-radio" onclick="startRadioFromCurrentFilter()">
+          <span class="duo-ico">📻</span>
+          <div class="duo-txt">
+            <strong>رادیو خنیاگران</strong>
+            <span>پخش پیوستهٔ آثار کامل</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Instant Search Bar -->
+      <div class="search-shell">
+        <span class="search-ico">🔍</span>
+        <input type="search" id="search-input" class="search-input" placeholder="جستجو در بیت، شاعر، دستگاه، نوازنده یا شماره..." autocomplete="off" />
+        <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="پاک کردن">✕</button>
+      </div>
+
+      <!-- Mood Filter Pills -->
+      <div class="mood-strip" id="mood-strip">
+        <button class="mood-pill active" data-mood="all" onclick="setMood('all', this)">همه</button>
+        <button class="mood-pill" data-mood="night" onclick="setMood('night', this)">🌙 شبانه و خلوت</button>
+        <button class="mood-pill" data-mood="sorrow" onclick="setMood('sorrow', this)">🌧️ حزن و دشتی</button>
+        <button class="mood-pill" data-mood="love" onclick="setMood('love', this)">🌹 عاشقانه</button>
+        <button class="mood-pill" data-mood="hope" onclick="setMood('hope', this)">☀️ امید و بهار</button>
+        <button class="mood-pill" data-mood="epic" onclick="setMood('epic', this)">🔥 حماسی</button>
+        <button class="mood-pill" data-mood="audio" onclick="setMood('audio', this)">🎧 فقط اثر کامل</button>
+      </div>
+
+      <!-- Active Filter Banner (shown when drilled down from Radif/Poet/Artist) -->
+      <div class="active-filter-bar" id="active-filter-bar" style="display:none;">
+        <span id="active-filter-label"></span>
+        <div class="af-actions">
+          <button class="af-radio" onclick="startRadioFromCurrentFilter()">📻 رادیو</button>
+          <button class="af-clear" onclick="clearDrillFilter()">✕ همه</button>
+        </div>
+      </div>
+
+      <!-- Result Count -->
+      <div class="section-head">
+        <h2 class="section-title" id="grid-heading">تازه‌ترین آوازها</h2>
+        <span class="section-count" id="grid-count"></span>
+      </div>
+
+      <!-- 2-Column Editorial Reel Grid -->
+      <div class="reel-grid" id="reel-grid"></div>
+      <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+        <button class="btn-outline" onclick="loadMoreReels()">نمایش آثار بیشتر ▾</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: RADIF (نقشهٔ ردیف) -->
+    <section class="view" id="view-radif">
+      <div class="view-intro">
+        <h1>🎼 نقشهٔ ردیف موسیقی ایرانی</h1>
+        <p>مرور ۱۲ دستگاه و آواز اصیل ایرانی و گوشه‌ها؛ با لمس هر دستگاه، آثار آن را ببینید یا رادیوی اختصاصی‌اش را روشن کنید.</p>
+      </div>
+      <div class="radif-list" id="radif-list"></div>
+    </section>
+
+    <!-- VIEW 3: ARTISTS & POETS (شاعران و نوازندگان) -->
+    <section class="view" id="view-artists">
+      <div class="view-intro">
+        <h1>✍️ شاعران و 🪕 نوازندگان</h1>
+        <p>آثار را بر اساس سرایندهٔ شعر یا نوازندهٔ ساز مرور کنید.</p>
+      </div>
+      <div class="seg-control">
+        <button class="seg-btn active" id="seg-poets" onclick="setArtistTab('poets')">✍️ شاعران</button>
+        <button class="seg-btn" id="seg-artists" onclick="setArtistTab('artists')">🪕 نوازندگان و سازها</button>
+      </div>
+      <div class="entity-grid" id="entity-grid"></div>
+    </section>
+
+    <!-- VIEW 4: FAL-E AVAZ (فالِ آواز با حافظ) -->
+    <section class="view" id="view-fal">
+      <div class="fal-stage">
+        <div class="fal-header">
+          <span class="fal-badge">تفاءلِ موسیقایی</span>
+          <h1>فالِ آواز با حافظ</h1>
+          <p>چشم ببند، نیت کن و شمسهٔ زرین را لمس کن تا غزلی از حافظ با آواز محمدرضا شجریان پیش رویت گشوده شود.</p>
+        </div>
+
+        <button class="shamsa-btn" id="shamsa-btn" onclick="drawFal()" aria-label="گرفتن فال آواز">
+          <svg class="shamsa-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <radialGradient id="shGold" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FCE4A6" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#D4A13E" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#145F70" stop-opacity="0.08"/>
+              </radialGradient>
+            </defs>
+            <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(232,185,72,0.32)" stroke-width="1" stroke-dasharray="4 4"/>
+            <polygon points="110,12 134,52 179,41 168,86 208,110 168,134 179,179 134,168 110,208 86,168 41,179 52,134 12,110 52,86 41,41 86,52" fill="url(#shGold)" stroke="#F6DCA0" stroke-width="1.4" opacity="0.92"/>
+            <circle cx="110" cy="110" r="56" fill="#071020" stroke="#E8B948" stroke-width="1.6"/>
+            <circle cx="110" cy="110" r="48" fill="none" stroke="rgba(45,212,191,0.45)" stroke-width="1"/>
+          </svg>
+          <span class="shamsa-label">نیت کن<br/><small>لمس کن</small></span>
+        </button>
+
+        <div class="fal-result" id="fal-result" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SAVED SANCTUARY (خلوتِ من) -->
+    <section class="view" id="view-saved">
+      <div class="view-intro">
+        <h1>⭐ خلوتِ من</h1>
+        <p>آوازهای نشان‌شدهٔ شما (ذخیره‌شده روی فضای ابری تلگرام بدون نیاز به ثبت‌نام).</p>
+      </div>
+      <div class="saved-actions" id="saved-actions" style="display:none;">
+        <button class="btn-gold-full" onclick="startRadio('saved')">📻 پخش پیوستهٔ خلوتِ من</button>
+      </div>
+      <div class="reel-grid" id="saved-grid"></div>
+      <div class="empty-state" id="saved-empty" style="display:none;">
+        <div class="empty-ico">🌙</div>
+        <div class="empty-title">خلوت شما هنوز خالی است</div>
+        <div class="empty-sub">روی قلبِ هر آواز بزنید تا در پلی‌لیست شبانهٔ شما ذخیره شود.</div>
+        <button class="btn-outline" onclick="switchView('home')">گشت‌وگذار در تالار</button>
+      </div>
+
+      <!-- Audience Request Card -->
+      <div class="suggest-card">
+        <div class="suggest-title">💌 بیت یا اجرای محبوبی در ذهن دارید؟</div>
+        <div class="suggest-sub">بیت یا دستگاهِ دلخواهتان را برای تیم خنیاگران بفرستید تا در صف ساخت قرار بگیرد.</div>
+        <button class="btn-teal-full" onclick="openSuggestLink()">ارسال پیشنهاد به کانال خنیاگران ↗</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Persistent Full-Track Audio Mini-Player -->
+  <div class="mini-player" id="mini-player" style="display:none;">
+    <div class="mp-progress-wrap" id="mp-progress-wrap" onclick="seekMiniPlayer(event)">
+      <div class="mp-verse-marker" id="mp-verse-marker" style="display:none;"></div>
+      <div class="mp-progress-fill" id="mp-progress-fill"></div>
+    </div>
+    <div class="mp-body">
+      <img class="mp-thumb" id="mp-thumb" src="" alt="" onclick="openCurrentPlayingDetail()" />
+      <div class="mp-info" onclick="openCurrentPlayingDetail()">
+        <div class="mp-title" id="mp-title"></div>
+        <div class="mp-sub">
+          <span id="mp-time">۰۰:۰۰ / ۰۰:۰۰</span>
+          <span class="mp-radio-tag" id="mp-radio-tag" style="display:none;">📻 رادیو</span>
+        </div>
+      </div>
+      <div class="mp-controls">
+        <button class="mp-btn mp-jump" id="mp-jump" onclick="jumpToVerseStart()" title="پرش به بیت ریلز" style="display:none;">📍</button>
+        <button class="mp-btn mp-play" id="mp-play" onclick="toggleAudioPlay()" aria-label="پخش یا توقف">▶</button>
+        <button class="mp-btn" id="mp-next" onclick="playNextRadio()" title="اثر بعدی" style="display:none;">⏭</button>
+        <button class="mp-btn mp-close" onclick="closeMiniPlayer()" aria-label="بستن">✕</button>
+      </div>
+    </div>
+    <audio id="global-audio" preload="none"></audio>
+  </div>
+
+  <!-- Bottom 5-Tab Navigation -->
+  <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <button class="bnav-item active" data-view="home" onclick="switchView('home')">
+      <span class="bnav-ico">🏛️</span>
+      <span>تالار</span>
+    </button>
+    <button class="bnav-item" data-view="radif" onclick="switchView('radif')">
+      <span class="bnav-ico">🎼</span>
+      <span>ردیف</span>
+    </button>
+    <button class="bnav-item" data-view="artists" onclick="switchView('artists')">
+      <span class="bnav-ico">🪕</span>
+      <span>هنرمندان</span>
+    </button>
+    <button class="bnav-item" data-view="fal" onclick="switchView('fal')">
+      <span class="bnav-ico">🔮</span>
+      <span>فال آواز</span>
+    </button>
+    <button class="bnav-item" data-view="saved" onclick="switchView('saved')">
+      <span class="bnav-ico">⭐</span>
+      <span>خلوت من</span>
+      <span class="bnav-badge" id="saved-badge" style="display:none;">۰</span>
+    </button>
+  </nav>
+
+  <!-- Full Cultural Detail Sheet Modal -->
+  <div class="sheet-backdrop" id="detail-sheet" onclick="if(event.target===this) closeDetail()">
+    <div class="sheet-panel" id="detail-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-top">
+        <span class="sheet-id" id="dt-id"></span>
+        <div class="sheet-top-actions">
+          <button class="icon-circle" id="dt-fav-btn" onclick="toggleDetailFav()" title="ذخیره در خلوت من">♡</button>
+          <button class="icon-circle" onclick="closeDetail()" aria-label="بستن">✕</button>
+        </div>
+      </div>
+      <div class="sheet-scroll" id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
