@@ -1728,9 +1728,10 @@
   // ==================== BOOT ====================
   async function boot() {
     try {
+      const cb = Date.now();
       const [resp, poemsResp] = await Promise.all([
-        fetch('data/catalog.json?v=3.7'),
-        fetch('data/poems.json?v=3.7').catch(() => null),
+        fetch(`data/catalog.json?t=${cb}`, { cache: 'no-store' }),
+        fetch(`data/poems.json?t=${cb}`, { cache: 'no-store' }).catch(() => null),
       ]);
       const data = await resp.json();
       if (poemsResp && poemsResp.ok) {
