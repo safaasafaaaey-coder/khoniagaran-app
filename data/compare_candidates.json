@@ -204,11 +204,12 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:44:32.499689+00:00",
     "id": "CMP-006",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1912.json",
     "stagedAt": "2026-12-29T15:44:32.499705+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "یکی تصنیفه و یکی آواز",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-29T16:20:14.296Z"
   },
   {
     "matchReelId": "AV-173",
@@ -238,11 +239,12 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:44:32.499765+00:00",
     "id": "CMP-007",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1912.json",
     "stagedAt": "2026-12-29T15:44:32.499775+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "یکی تصنیفه و یکی آواز",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-29T16:20:41.669Z"
   },
   {
     "matchReelId": "AV-152",
@@ -266,17 +268,20 @@
     "listenUrl": "https://fa.wikipedia.org/wiki/%D8%B1%D8%A7%D8%B2_%D8%AF%D9%84",
     "trackTitle": "آواز و تار",
     "trackLengthSec": 556,
-    "verseStartSec": 60,
+    "verseStartSec": 473.5,
     "verseEndSec": 360,
     "comparisonNote": "صبح سپید ابتهاج، این بار در دشتی با تار هوشنگ ظریف.",
     "audioVerified": false,
     "addedAt": "2026-12-29T15:44:32.499830+00:00",
     "id": "CMP-008",
-    "status": "pending",
+    "status": "approved",
     "sourceFile": "compare_alt_20261229_1912.json",
     "stagedAt": "2026-12-29T15:44:32.499841+00:00",
     "rejectReason": "",
-    "timestampVerified": false
+    "timestampVerified": false,
+    "updatedAt": "2026-12-29T16:22:32.385Z",
+    "approvedAt": "2026-12-29T16:22:40.314Z",
+    "altId": "ALT-004"
   },
   {
     "matchReelId": "AV-070",
