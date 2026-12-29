@@ -439,7 +439,7 @@
 
     // Shelf 2: Latest Full-Audio Tracks (Diversified official album covers — Instant Tap-to-Play!)
     if (f === 'all' || f === 'audio') {
-      const playable = state.reels.filter((r) => !!r.audioUrl);
+      const playable = state.reels.filter((r) => !!r.audioUrl && !r.isAltOnly);
       const list = f === 'audio' ? playable.slice(0, 30) : diversifyByCover(playable, 18);
       htmlParts.push(`
         <section class="sp-shelf">
@@ -1287,6 +1287,7 @@
               <span class="sp-comp-v">${esc(p.instrumentalists || 'آواز اصیل ایرانی')}</span>
               <span class="sp-comp-k">پخش کامل:</span>
               <span class="sp-comp-v">${p.audioUrl ? `دارد${p.verseStartSec != null ? ` • شروع بیت در ${fmtTime(p.verseStartSec)}` : ''}` : 'در حال تکمیل آرشیو'}</span>
+              ${p.comparisonNote ? `<span class="sp-comp-k">تفاوت اجرا:</span><span class="sp-comp-v">${esc(p.comparisonNote)}</span>` : ''}
             </div>
           </button>
         `;
@@ -1299,13 +1300,15 @@
       $('npCompCard').classList.add('hidden');
     }
 
-    // Channel & Share links
+    // Channel & Share links (for audio-only alt performances, link to paired Reel's Telegram post if available!)
+    const pairedMsgId = reel.telegramMsgId || (cmpPeers.find((p) => p.telegramMsgId) || {}).telegramMsgId;
     const openCh = () => {
       const ch = (state.catalog.brand && state.catalog.brand.telegramChannel) || 'khoniaagaran';
-      const url = reel.telegramMsgId ? `https://t.me/${ch}/${reel.telegramMsgId}` : `https://t.me/${ch}`;
+      const url = pairedMsgId ? `https://t.me/${ch}/${pairedMsgId}` : `https://t.me/${ch}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, '_blank');
     };
+    $('npChannelBtn').textContent = reel.isAltOnly ? '🎬 ریلز این بیت در کانال' : '🎬 تماشای ریلز در کانال';
     $('npChannelBtn').onclick = openCh;
     $('npChannelBtnAlt').onclick = openCh;
     $('npShareBtn').onclick = () => shareReel(reel);
