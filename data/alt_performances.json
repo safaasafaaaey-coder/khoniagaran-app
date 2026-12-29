@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "matchReelId": "AV-143",
+    "firstLine": "همای گو مفکن سایه شرف هرگز",
+    "verseLines": [
+      "همای گو مفکن سایه شرف هرگز",
+      "بر آن دیار که طوطی کم از زغن باشد"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "shour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "ندای میخانه — اجرای خصوصی",
+    "year": "1361",
+    "instrumentalists": "پرویز مشکاتیان (سه‌تار)",
+    "audioUrl": "https://archive.org/download/nedaye-meykhaneh-shajarian-meshkatian-shour-61.9.11/Nedaye%20Meykhaneh%20-%20Shajarian%20%26%20Meshkatian%20-%20Shour-61.9.11.mp3",
+    "listenUrl": "https://khosousi.com/nedaye-meykhane-shajarian-meshkatian/",
+    "trackTitle": "ندای میخانه — شور، ۱۱ آذر ۱۳۶۱",
+    "trackLengthSec": 3590,
+    "verseStartSec": 891.8,
+    "verseEndSec": 930,
+    "comparisonNote": "خوانش پرشور و صمیمی همین غزل در بزم خصوصی ندای میخانه (دستگاه شور)، در برابر وقار اجرای رسمی در دستگاه ماهور",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T14:20:24.989106+00:00",
+    "id": "ALT-001",
+    "status": "approved",
+    "sourceFile": "compare_alt_migrated.json",
+    "stagedAt": "2026-12-29T14:20:24.989106+00:00",
+    "rejectReason": "",
+    "updatedAt": "2026-12-29T14:49:02.452Z",
+    "approvedAt": "2026-12-29T15:00:54.527Z"
+  }
+]
