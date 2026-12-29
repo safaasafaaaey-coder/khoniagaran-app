@@ -1511,6 +1511,7 @@ img { display: block; }
   align-items: center;
   justify-content: space-between;
   padding: calc(12px + var(--safe-top)) 14px 6px;
+  touch-action: none;
 }
 
 .sp-np-topbtn {
@@ -1547,6 +1548,7 @@ img { display: block; }
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 10px 22px calc(32px + var(--safe-bottom));
   scrollbar-width: none;
 }

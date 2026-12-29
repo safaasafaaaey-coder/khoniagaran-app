@@ -1518,32 +1518,51 @@
     $('lmAudioDock').classList.toggle('hidden', !reel.audioUrl);
   }
 
+  function syncTelegramSwipes() {
+    if (!tg) return;
+    try {
+      if (state.npOpen || state.lmOpen || state.activeSheet) {
+        if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      } else {
+        if (tg.enableVerticalSwipes) tg.enableVerticalSwipes();
+      }
+    } catch (_) {}
+  }
+
   function openLyricsModal() {
     haptic('light');
     state.lmOpen = true;
     $('lyricsModal').classList.remove('hidden');
     $('lmScroll').scrollTop = 0;
+    syncTelegramSwipes();
     syncBackButton();
   }
 
   function closeLyricsModal() {
     state.lmOpen = false;
     $('lyricsModal').classList.add('hidden');
+    syncTelegramSwipes();
     syncBackButton();
   }
 
   function openNowPlaying() {
     state.npOpen = true;
-    $('nowPlaying').classList.remove('hidden');
+    const np = $('nowPlaying');
+    np.style.transform = '';
+    np.classList.remove('hidden');
     $('npScroll').scrollTop = 0;
     updateMiniBarVisibility();
+    syncTelegramSwipes();
     syncBackButton();
   }
 
   function closeNowPlaying() {
     state.npOpen = false;
-    $('nowPlaying').classList.add('hidden');
+    const np = $('nowPlaying');
+    np.style.transform = '';
+    np.classList.add('hidden');
     updateMiniBarVisibility();
+    syncTelegramSwipes();
     syncBackButton();
   }
 
@@ -1626,6 +1645,12 @@
     $('miniBarPlay').textContent = playing ? '❚❚' : '▶';
     $('lmPlayBtn').textContent = playing ? '❚❚' : '▶';
     $('npArtFrame').classList.toggle('paused', !playing);
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        if (playing && state.playingReel) updateMediaSession(state.playingReel);
+      } catch (_) {}
+    }
     refreshActiveTrackHighlight();
   }
 
@@ -1650,6 +1675,9 @@
         state.pendingSeek = null;
       }
       updateSeekUI(audio.currentTime, audio.duration);
+    });
+    audio.addEventListener('play', () => {
+      if (state.playingReel) updateMediaSession(state.playingReel);
     });
     audio.addEventListener('playing', () => { $('npStatusTxt').textContent = ''; setPlayVisuals(true); });
     audio.addEventListener('waiting', () => { $('npStatusTxt').textContent = 'در حال دریافت صوت…'; });
@@ -1883,14 +1911,19 @@
       if (!('mediaSession' in navigator) || !reel) return;
       try {
         const absArt = new URL(artOf(reel), window.location.href).href;
+        const cleanUrl = absArt.split('?')[0].toLowerCase();
+        const mime = cleanUrl.endsWith('.png') ? 'image/png' : (cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg') ? 'image/jpeg' : 'image/webp');
         navigator.mediaSession.metadata = new MediaMetadata({
           title: reel.firstLine || reel.title || 'خنیاگران',
           artist: `${reel.vocalist || 'محمدرضا شجریان'} • ${modeNameOf(reel)}`,
           album: reel.album || 'گنجینهٔ خنیاگران',
           artwork: [
-            { src: absArt, sizes: '480x480', type: 'image/webp' },
+            { src: absArt, sizes: '96x96', type: mime },
+            { src: absArt, sizes: '256x256', type: mime },
+            { src: absArt, sizes: '512x512', type: mime },
           ],
         });
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
       } catch (_) {}
     }
 
@@ -1975,6 +2008,7 @@
       state.activeSheet = name;
       $('sheetBackdrop').classList.remove('hidden');
       $(`${name}Sheet`).classList.remove('hidden');
+      syncTelegramSwipes();
       syncBackButton();
     }
 
@@ -1986,6 +2020,7 @@
       });
       const bd = $('sheetBackdrop');
       if (bd) bd.classList.add('hidden');
+      syncTelegramSwipes();
       if (!silent) syncBackButton();
     }
 
@@ -2105,29 +2140,56 @@
       openSheet('queue');
     }
 
-    // F. Swipe Down to Minimize Now Playing (Spotify native gesture!)
+    // F. Swipe Down to Minimize Now Playing (Telegram-safe native gesture!)
     function bindNowPlayingSwipeDown() {
       const np = $('nowPlaying');
       const top = $('npTopbar');
-      let sy = 0, dy = 0, dragging = false;
-      const onStart = (e) => {
-        if (!state.npOpen || state.activeSheet) return;
-        if (e.target.closest('button')) return;
-        sy = e.clientY;
+      const sc = $('npScroll');
+      let sx = 0, sy = 0, dy = 0, t0 = 0, active = false, engaged = false;
+
+      const canBegin = (target, fromTop) => {
+        if (!state.npOpen || state.activeSheet || state.scrubbing) return false;
+        if (target.closest('button, input, a, #npSeekBar, .sp-lyrics-scroll, .sp-comp-pills')) return false;
+        if (!fromTop && sc && sc.scrollTop > 2) return false;
+        return true;
+      };
+
+      const startDrag = (x, y, target, fromTop) => {
+        if (!canBegin(target, fromTop)) return;
+        sx = x;
+        sy = y;
         dy = 0;
-        dragging = true;
-        np.classList.add('is-dragging');
+        t0 = Date.now();
+        active = true;
+        engaged = fromTop;
+        if (engaged) np.classList.add('is-dragging');
       };
-      const onMove = (e) => {
-        if (!dragging) return;
-        dy = Math.max(0, e.clientY - sy);
-        if (dy > 4) np.style.transform = `translateY(${dy}px)`;
+
+      const moveDrag = (x, y, ev) => {
+        if (!active) return;
+        const rawDy = y - sy;
+        const rawDx = Math.abs(x - sx);
+        if (!engaged) {
+          if (rawDy < -6 || rawDx > 16) { active = false; return; }
+          if (rawDy > 10 && rawDy > rawDx * 1.25) {
+            engaged = true;
+            np.classList.add('is-dragging');
+          } else return;
+        }
+        dy = Math.max(0, rawDy);
+        if (dy > 0 && ev && ev.cancelable) ev.preventDefault();
+        np.style.transform = `translateY(${dy}px)`;
       };
-      const onEnd = () => {
-        if (!dragging) return;
-        dragging = false;
+
+      const endDrag = () => {
+        if (!active) return;
+        const wasEngaged = engaged;
+        const dt = Math.max(1, Date.now() - t0);
+        const velocity = dy / dt;
+        active = false;
+        engaged = false;
         np.classList.remove('is-dragging');
-        if (dy > 90) {
+        if (wasEngaged && (dy > 85 || (dy > 42 && velocity > 0.45))) {
           np.style.transform = '';
           haptic('light');
           closeNowPlaying();
@@ -2135,10 +2197,35 @@
           np.style.transform = '';
         }
       };
-      top.addEventListener('pointerdown', onStart);
-      top.addEventListener('pointermove', onMove);
-      top.addEventListener('pointerup', onEnd);
-      top.addEventListener('pointercancel', onEnd);
+
+      // Touch events (passive: false so Android Telegram WebView cannot hijack swipe!)
+      const attachTouch = (el, fromTop) => {
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target, fromTop);
+        }, { passive: true });
+        el.addEventListener('touchmove', (e) => {
+          if (!active || e.touches.length !== 1) return;
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        el.addEventListener('touchend', endDrag, { passive: true });
+        el.addEventListener('touchcancel', endDrag, { passive: true });
+      };
+      attachTouch(top, true);
+      if (sc) attachTouch(sc, false);
+
+      // Mouse fallback for desktop preview
+      top.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        startDrag(e.clientX, e.clientY, e.target, true);
+        if (active && top.setPointerCapture) try { top.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      top.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || !active) return;
+        moveDrag(e.clientX, e.clientY, e);
+      });
+      top.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') endDrag(); });
+      top.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') endDrag(); });
     }
 
     // G. Fullscreen Lyrics Font Size Stepper (persisted)
@@ -2180,7 +2267,7 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(62, 62, W - 124, H - 124);
 
-      // Load album cover cleanly
+      // Load album cover + official Khoniagaran emblem cleanly in parallel
       const loadImg = (src) => new Promise((res) => {
         const im = new Image();
         im.crossOrigin = 'anonymous';
@@ -2188,9 +2275,12 @@
         im.onerror = () => res(null);
         im.src = src;
       });
-      const artImg = await loadImg(artOf(reel));
+      const [artImg, logoImg] = await Promise.all([
+        loadImg(artOf(reel)),
+        loadImg('assets/logo.png?v=5'),
+      ]);
       if (artImg) {
-        const sz = 360, x = (W - sz) / 2, y = 148, r = 34;
+        const sz = 350, x = (W - sz) / 2, y = 136, r = 34;
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.55)';
         ctx.shadowBlur = 44;
@@ -2214,13 +2304,13 @@
       ctx.fillStyle = '#f2cc74';
       ctx.font = '700 28px Vazirmatn, Tahoma, sans-serif';
       const topLabel = kicker ? kicker.replace(/[:：]\s*$/, '') : `✦ ${modeNameOf(reel)} ✦`;
-      ctx.fillText(topLabel, W / 2, 595);
+      ctx.fillText(topLabel, W / 2, 566);
 
       // Verse lines (wrap cleanly if long)
       const vLines = (reel.verseLines && reel.verseLines.length ? reel.verseLines : [reel.firstLine]).slice(0, 2);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 46px Vazirmatn, Tahoma, sans-serif';
-      let yCur = 695;
+      ctx.font = '700 45px Vazirmatn, Tahoma, sans-serif';
+      let yCur = 660;
       for (const ln of vLines) {
         const words = String(ln || '').split(/\s+/);
         let buf = '';
@@ -2228,37 +2318,57 @@
           const cand = buf ? `${buf} ${w}` : w;
           if (ctx.measureText(cand).width > W - 190 && buf) {
             ctx.fillText(buf, W / 2, yCur);
-            yCur += 74;
+            yCur += 72;
             buf = w;
           } else buf = cand;
         }
-        if (buf) { ctx.fillText(buf, W / 2, yCur); yCur += 84; }
+        if (buf) { ctx.fillText(buf, W / 2, yCur); yCur += 80; }
       }
 
       // Divider
       ctx.strokeStyle = 'rgba(226, 181, 85, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 140, yCur + 22);
-      ctx.lineTo(W / 2 + 140, yCur + 22);
+      ctx.moveTo(W / 2 - 140, yCur + 16);
+      ctx.lineTo(W / 2 + 140, yCur + 16);
       ctx.stroke();
 
       // Artist & Credits
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.font = '700 32px Vazirmatn, Tahoma, sans-serif';
-      ctx.fillText(reel.vocalist || 'محمدرضا شجریان', W / 2, yCur + 88);
+      ctx.fillText(reel.vocalist || 'محمدرضا شجریان', W / 2, yCur + 78);
 
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      ctx.font = '500 26px Vazirmatn, Tahoma, sans-serif';
+      ctx.font = '500 25px Vazirmatn, Tahoma, sans-serif';
       const modeStr = modeNameOf(reel);
       const albumRaw = String(reel.album || '').split(/[–—(]/)[0].trim();
       const firstPart = kicker ? modeStr : (albumRaw && !albumRaw.includes(modeStr) ? albumRaw : '');
       const metaLine = [firstPart, reel.poet ? `شعر: ${reel.poet}` : '', reel.year ? toFa(reel.year) : ''].filter(Boolean).join('  •  ');
-      ctx.fillText(metaLine, W / 2, yCur + 138);
+      ctx.fillText(metaLine, W / 2, yCur + 124);
 
-      // Brand footer (Unicode LRI..PDI ensures @khoniaagaran never flips in RTL canvas)
+      // Official Khoniagaran Circular Logo + Brand Footer
+      if (logoImg) {
+        const lSz = 84;
+        const lx = (W - lSz) / 2;
+        const ly = Math.max(yCur + 164, H - 232);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.48)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 6;
+        ctx.beginPath();
+        ctx.arc(W / 2, ly + lSz / 2, lSz / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(logoImg, lx, ly, lSz, lSz);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(226, 181, 85, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(W / 2, ly + lSz / 2, lSz / 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = '#e2b555';
-      ctx.font = '800 28px Vazirmatn, Tahoma, sans-serif';
+      ctx.font = '800 27px Vazirmatn, Tahoma, sans-serif';
       ctx.fillText('خنیاگران  •  \u2066@khoniaagaran\u2069', W / 2, H - 96);
 
       const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
@@ -2289,10 +2399,12 @@
         const file = new File([st.blob], `khoniagaran_${reel.id}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
+            const bot = (state.catalog.brand && state.catalog.brand.telegramBot) || 'khoniagaran_bot';
+            const deepLink = `https://t.me/${bot}?startapp=${encodeURIComponent(reel.id)}`;
             await navigator.share({
               files: [file],
               title: 'خنیاگران',
-              text: `«${reel.firstLine}» — ${reel.vocalist} (@khoniaagaran)`,
+              text: `«${reel.firstLine}»\n${reel.vocalist} — ${modeNameOf(reel)}\n\n🎧 شنیدن کل اثر در تالار خنیاگران:\n${deepLink}\n@khoniaagaran`,
             });
             closeAllSheets();
             return;
