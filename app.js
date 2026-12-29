@@ -137,6 +137,8 @@
     radifMap: new Map(),
     artistMap: new Map(),
     poetMap: new Map(),
+    compareGroups: [],
+    compareMap: new Map(),
     tab: 'home',
     homeFilter: 'all',
     libFilter: 'all',
@@ -172,6 +174,72 @@
       .slice(0, 2)
       .join('، ')
       .trim();
+
+  const shortModeName = (r) =>
+    modeNameOf(r)
+      .replace(/^دستگاه |^آواز /, '')
+      .replace(/\s*\([^)]*\)/g, '')
+      .trim();
+
+  const shortAlbumLabel = (r) => {
+    const raw = String((r && r.album) || '').trim();
+    const cleaned = raw
+      .replace(/^آلبومِ?\s*رسمیِ?\s*/u, '')
+      .replace(/^اجرایِ?\s*(زنده|خصوصی)[^«]*«?/u, '')
+      .replace(/^بزمِ?\s*خصوصیِ?\s*/u, '')
+      .replace(/[«»]/g, '')
+      .split(/[–—(•]/)[0]
+      .trim();
+    const base = cleaned.length > 22 ? cleaned.slice(0, 21).trim() + '…' : cleaned;
+    const yr = r && r.year ? toFa(r.year) : '';
+    return [base || 'آرشیو', yr].filter(Boolean).join(' • ');
+  };
+
+  function getCompareGroupForReel(reel) {
+    if (!reel) return null;
+    if (reel.compareGroupId && state.compareMap.has(reel.compareGroupId)) {
+      return state.compareMap.get(reel.compareGroupId);
+    }
+    if (reel.altIds && reel.altIds.length) {
+      const ids = [reel.id, ...reel.altIds].filter((id) => state.byId.has(id));
+      if (ids.length >= 2) {
+        return {
+          id: reel.compareGroupId || `cmp_${reel.id.replace('-', '')}`,
+          firstLine: reel.firstLine,
+          poet: reel.poet,
+          ids,
+          dastgahs: [...new Set(ids.map((id) => (state.byId.get(id).dastgahs || [])[0]).filter(Boolean))],
+          hasDistinctDastgah: new Set(ids.map((id) => (state.byId.get(id).dastgahs || [])[0]).filter(Boolean)).size >= 2,
+        };
+      }
+    }
+    return null;
+  }
+
+  function openCompareGroup(group, startReelId = null, autoPlay = true) {
+    if (!group || !group.ids || !group.ids.length) return;
+    const peers = group.ids.map((id) => state.byId.get(id)).filter(Boolean);
+    if (!peers.length) return;
+    const target = (startReelId && state.byId.get(startReelId)) || peers.find((x) => !!x.audioUrl) || peers[0];
+    const ctx = group.hasDistinctDastgah ? 'مقایسهٔ یک بیت در چند دستگاه' : 'مقایسهٔ اجراهای یک بیت';
+    playTrack(target, peers, ctx, autoPlay && !!target.audioUrl, true, true);
+  }
+
+  function shareComparison(group) {
+    if (!group) return;
+    const peers = (group.ids || []).map((id) => state.byId.get(id)).filter(Boolean);
+    const bot = (state.catalog.brand && state.catalog.brand.telegramBot) || 'khoniagaran_bot';
+    const link = `https://t.me/${bot}?startapp=${encodeURIComponent(group.id)}`;
+    const modesStr = [...new Set(peers.map((r) => modeNameOf(r)))].join(' و ');
+    const text = `⚖️ مقایسهٔ «${group.firstLine}»\nبا صدای محمدرضا شجریان در ${modesStr}\nدر تالار شنیداری خنیاگران:`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else if (navigator.share) navigator.share({ title: 'خنیاگران — مقایسهٔ آوازها', text, url: link }).catch(() => {});
+    else {
+      navigator.clipboard && navigator.clipboard.writeText(`${text}\n${link}`);
+      showToast('لینک مقایسه کپی شد');
+    }
+  }
 
   function shortCalliLabel(name) {
     const s = String(name || '').trim();
@@ -380,16 +448,20 @@
             <button class="sp-shelf-more" id="openAllAudioBtn" type="button">مشاهده همه (${toFa(playable.length)})</button>
           </div>
           <div class="sp-shelf-row">
-            ${list.map((r, idx) => `
+            ${list.map((r, idx) => {
+              const cmpG = getCompareGroupForReel(r);
+              return `
               <button class="sp-sq-card" data-playrid="${esc(r.id)}" type="button">
                 <div class="sp-sq-art-box">
                   <img src="${esc(artOf(r))}" alt="" loading="${idx < 5 ? 'eager' : 'lazy'}" />
+                  ${cmpG ? `<span class="sp-sq-cmp-corner">⚖️ ${toFa(cmpG.ids.length)} اجرا</span>` : ''}
                   <span class="sp-audio-corner">▶</span>
                 </div>
                 <div class="sp-card-title">${esc(r.firstLine)}</div>
                 <div class="sp-card-sub">${esc([modeNameOf(r), r.poet].filter(Boolean).join(' • '))}</div>
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </section>
       `);
@@ -485,39 +557,49 @@
       `);
     }
 
-    // Shelf 5: Comparative Archive Pairs (Unique Khoniagaran Feature!)
-    if (f === 'all' || f === 'audio') {
-      const seen = new Set();
-      const pairs = [];
-      state.reels.forEach((r) => {
-        if (!r.altIds || !r.altIds.length || seen.has(r.id)) return;
-        const alt = state.byId.get(r.altIds[0]);
-        if (!alt) return;
-        seen.add(r.id);
-        seen.add(alt.id);
-        pairs.push([r, alt]);
-      });
-      if (pairs.length) {
+    // Signature Shelf: "یک بیت، چند آواز" (Comparative Multi-Dastgah Performances!)
+    if (f === 'all' || f === 'audio' || f === 'compare') {
+      const groups = state.compareGroups || [];
+      if (groups.length) {
+        const isFullTab = f === 'compare';
+        const cardsHtml = groups.map((g) => {
+          const peers = g.ids.map((id) => state.byId.get(id)).filter(Boolean);
+          if (peers.length < 2) return '';
+          const [a, b] = peers;
+          const badgeTxt = g.hasDistinctDastgah
+            ? `⚖️ ${toFa(g.dastgahs.length)} دستگاه`
+            : `🎙 ${toFa(peers.length)} اجرا`;
+          const modesHtml = peers
+            .map((p) => `<span class="sp-comp-mode-pill">${esc(shortModeName(p))}${p.year ? ` (${toFa(p.year)})` : ''}</span>`)
+            .join('<span class="sp-comp-mode-sep">⇄</span>');
+          return `
+            <button class="sp-comp-home-card" data-cmpgid="${esc(g.id)}" type="button">
+              <div class="sp-comp-home-top">
+                <div class="sp-comp-pair-imgs">
+                  <img src="${esc(artOf(a))}" alt="" />
+                  <span class="sp-comp-vs">⇄</span>
+                  <img src="${esc(artOf(b))}" alt="" />
+                </div>
+                <span class="sp-comp-home-badge">${badgeTxt}</span>
+              </div>
+              <div class="sp-card-title">${esc(g.firstLine)}</div>
+              <div class="sp-comp-home-modes">${modesHtml}</div>
+            </button>
+          `;
+        }).join('');
         htmlParts.push(`
           <section class="sp-shelf">
             <div class="sp-shelf-head">
-              <span class="sp-shelf-title">آرشیو تطبیقی • یک بیت در دو اجرا</span>
+              <span class="sp-shelf-title">⚖️ یک بیت، چند آواز</span>
+              <span class="sp-shelf-more">${toFa(groups.length)} بیت مشترک</span>
             </div>
-            <div class="sp-shelf-row">
-              ${pairs.map(([a, b]) => `
-                <button class="sp-comp-home-card" data-comp="${esc(a.id)}|${esc(b.id)}" type="button">
-                  <div class="sp-comp-pair-imgs">
-                    <img src="${esc(artOf(a))}" alt="" loading="lazy" />
-                    <span class="sp-comp-vs">⇄</span>
-                    <img src="${esc(artOf(b))}" alt="" loading="lazy" />
-                  </div>
-                  <div class="sp-card-title">${esc(a.firstLine)}</div>
-                  <div class="sp-card-sub">${esc(modeNameOf(a))} در برابر ${esc(modeNameOf(b))}</div>
-                </button>
-              `).join('')}
+            <div class="${isFullTab ? 'sp-comp-grid-list' : 'sp-shelf-row'}">
+              ${cardsHtml}
             </div>
           </section>
         `);
+      } else if (f === 'compare') {
+        htmlParts.push('<div style="padding:36px 20px;text-align:center;color:var(--text-sub);font-size:13px">به‌زودی بیت‌های چنداجرایی در این بخش نمایش داده می‌شوند.</div>');
       }
     }
 
@@ -553,18 +635,10 @@
       b.addEventListener('click', () => openPoetCollection(b.dataset.poet));
     });
 
-    shelves.querySelectorAll('[data-comp]').forEach((b) => {
+    shelves.querySelectorAll('[data-cmpgid]').forEach((b) => {
       b.addEventListener('click', () => {
-        const ids = b.dataset.comp.split('|');
-        const first = state.byId.get(ids[0]);
-        openCollection({
-          title: first ? first.firstLine : 'آرشیو تطبیقی',
-          subtitle: 'مقایسهٔ خوانش یک بیت مشترک در دو اجرا و دستگاه متفاوت',
-          kicker: 'آرشیو تطبیقی',
-          cover: artOf(first),
-          color: '#5a3b22',
-          ids,
-        });
+        const g = state.compareMap.get(b.dataset.cmpgid);
+        if (g) openCompareGroup(g, null, true);
       });
     });
   }
@@ -864,6 +938,7 @@
   function buildTrackRowHtml(r) {
     const isActive = state.playingReel && state.playingReel.id === r.id;
     const isFaved = state.favs.has(r.id);
+    const cmpG = getCompareGroupForReel(r);
     const subParts = [modeNameOf(r), r.poet, shortInst(r.instrumentalists)].filter(Boolean).join(' • ');
     return `
       <div class="sp-track-row${isActive ? ' is-playing' : ''}" data-rowrid="${esc(r.id)}">
@@ -875,6 +950,7 @@
           <div class="sp-track-title">${esc(r.firstLine)}</div>
           <div class="sp-track-sub">
             ${r.audioUrl ? '<span class="sp-audio-tag">پخش کامل</span>' : ''}
+            ${cmpG ? `<span class="sp-cmp-badge">⚖️ ${toFa(cmpG.ids.length)} اجرا</span>` : ''}
             <span>${esc(subParts)}</span>
           </div>
         </div>
@@ -1146,26 +1222,80 @@
       b.addEventListener('click', () => { closeNowPlaying(); openPoetCollection(b.dataset.nppoet); });
     });
 
-    // Comparative Archive Card
-    const alts = (reel.altIds || []).map((id) => state.byId.get(id)).filter(Boolean);
-    if (alts.length) {
+    // LIVE A/B SWITCHER DOCK + "تفاوت اجراها در یک نگاه" MINI-TABLE
+    const cmpGroup = getCompareGroupForReel(reel);
+    const cmpPeers = cmpGroup ? cmpGroup.ids.map((id) => state.byId.get(id)).filter(Boolean) : [];
+    const abDock = $('npCompareDock');
+    if (cmpPeers.length >= 2) {
+      abDock.classList.remove('hidden');
+      $('npCompareCount').textContent = cmpGroup.hasDistinctDastgah
+        ? `${toFa(cmpGroup.dastgahs.length)} دستگاه`
+        : `${toFa(cmpPeers.length)} اجرا`;
+
+      $('npCompareTabs').innerHTML = cmpPeers.map((p) => {
+        const isCur = p.id === reel.id;
+        return `
+          <button class="sp-ab-tab${isCur ? ' active' : ''}" data-abid="${esc(p.id)}" role="tab" aria-selected="${isCur}" type="button">
+            <div class="sp-ab-tab-top">
+              <span class="sp-ab-tab-mode">${esc(shortModeName(p))}${p.audioUrl ? ' 🎧' : ''}</span>
+              <span class="sp-ab-tab-dot"></span>
+            </div>
+            <div class="sp-ab-tab-sub">${esc(shortAlbumLabel(p))}</div>
+          </button>
+        `;
+      }).join('');
+
+      const switchToPeer = (targetId) => {
+        const target = state.byId.get(targetId);
+        if (!target || target.id === reel.id) return;
+        haptic('medium');
+        const frame = $('npArtFrame');
+        frame.classList.remove('is-switching');
+        void frame.offsetWidth;
+        frame.classList.add('is-switching');
+        const ctx = cmpGroup.hasDistinctDastgah ? 'مقایسهٔ یک بیت در چند دستگاه' : 'مقایسهٔ اجراهای یک بیت';
+        playTrack(target, cmpPeers, ctx, !!target.audioUrl, true, true);
+        showToast(`تغییر به ${modeNameOf(target)} • ${shortAlbumLabel(target)}`);
+      };
+
+      $('npCompareTabs').querySelectorAll('[data-abid]').forEach((b) => {
+        b.addEventListener('click', () => switchToPeer(b.dataset.abid));
+      });
+
+      // Upgrade bottom card to "تفاوت اجراها در یک نگاه" comparison mini-table
       $('npCompCard').classList.remove('hidden');
-      $('npCompList').innerHTML = alts.map((x) => `
-        <button class="sp-comp-item" data-compid="${esc(x.id)}" type="button">
-          <img src="${esc(artOf(x))}" alt="" />
-          <div>
-            <div style="font-size:13px;font-weight:700;color:var(--gold-bright)">${esc(modeNameOf(x))}</div>
-            <div style="font-size:11.5px;color:var(--text-sub)">${esc(x.album || x.title)}</div>
-          </div>
-        </button>
-      `).join('');
+      $('npCompShareBtn').onclick = () => shareComparison(cmpGroup);
+      $('npCompList').innerHTML = cmpPeers.map((p) => {
+        const isCur = p.id === reel.id;
+        const albClean = [p.album || p.title, p.year && !(p.album || '').includes(toFa(p.year)) && !(p.album || '').includes(String(p.year)) ? `(${toFa(p.year)})` : ''].filter(Boolean).join(' ');
+        return `
+          <button class="sp-comp-row-card${isCur ? ' is-current' : ''}" data-compid="${esc(p.id)}" type="button">
+            <div class="sp-comp-row-head">
+              <img src="${esc(artOf(p))}" alt="" />
+              <div class="sp-comp-row-titles">
+                <div class="sp-comp-row-mode">
+                  <span>${esc(modeNameOf(p))}</span>
+                  ${isCur ? '<span class="sp-comp-live-pill">در حال پخش</span>' : ''}
+                </div>
+              </div>
+              ${!isCur ? `<span class="sp-comp-switch-pill">${p.audioUrl ? '▶ بشنو' : 'مشاهده'}</span>` : ''}
+            </div>
+            <div class="sp-comp-row-grid">
+              <span class="sp-comp-k">آلبوم / سال:</span>
+              <span class="sp-comp-v">${esc(albClean || 'آرشیو خنیاگران')}</span>
+              <span class="sp-comp-k">همنوازان:</span>
+              <span class="sp-comp-v">${esc(p.instrumentalists || 'آواز اصیل ایرانی')}</span>
+              <span class="sp-comp-k">پخش کامل:</span>
+              <span class="sp-comp-v">${p.audioUrl ? `دارد${p.verseStartSec != null ? ` • شروع بیت در ${fmtTime(p.verseStartSec)}` : ''}` : 'در حال تکمیل آرشیو'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
       $('npCompList').querySelectorAll('[data-compid]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const target = state.byId.get(b.dataset.compid);
-          if (target) playTrack(target, [target, reel], 'آرشیو تطبیقی', !!target.audioUrl, true, true);
-        });
+        b.addEventListener('click', () => switchToPeer(b.dataset.compid));
       });
     } else {
+      abDock.classList.add('hidden');
       $('npCompCard').classList.add('hidden');
     }
 
@@ -1573,6 +1703,17 @@
     if (clean === 'radif' || clean === 'search') return switchTab('search');
     if (clean === 'library') return switchTab('library');
     if (clean === 'fal') return switchTab('fal');
+    if (clean === 'compare') {
+      state.homeFilter = 'compare';
+      $('homePills').querySelectorAll('.sp-pill').forEach((x) => x.classList.toggle('active', x.dataset.hf === 'compare'));
+      renderHome();
+      return switchTab('home');
+    }
+    if (clean.startsWith('cmp_') || clean.startsWith('compare_')) {
+      const gid = clean.startsWith('compare_') ? 'cmp_' + clean.slice(8).replace(/-/g, '') : clean;
+      const g = state.compareMap.get(gid) || state.compareGroups.find((x) => x.id.toLowerCase() === gid.toLowerCase());
+      if (g) return openCompareGroup(g, null, false);
+    }
     if (clean.startsWith('mode_')) {
       const m = state.radifMap.get(clean.slice(5));
       if (m) return openModeCollection(m);
@@ -1585,8 +1726,8 @@
   async function boot() {
     try {
       const [resp, poemsResp] = await Promise.all([
-        fetch('data/catalog.json?v=3.5'),
-        fetch('data/poems.json?v=3.5').catch(() => null),
+        fetch('data/catalog.json?v=3.7'),
+        fetch('data/poems.json?v=3.7').catch(() => null),
       ]);
       const data = await resp.json();
       if (poemsResp && poemsResp.ok) {
@@ -1598,6 +1739,8 @@
       (data.radif || []).forEach((m) => state.radifMap.set(m.id, m));
       (data.artists || []).forEach((a) => state.artistMap.set(a.name, a));
       (data.poets || []).forEach((p) => state.poetMap.set(p.name, p));
+      state.compareGroups = data.compareGroups || [];
+      state.compareGroups.forEach((g) => state.compareMap.set(g.id, g));
 
       if (data.brand && data.brand.vocalistPhoto) {
         $('homeBrandAvatar').src = data.brand.vocalistPhoto;

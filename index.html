@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.5" />
+  <link rel="stylesheet" href="styles.css?v=3.7" />
 </head>
 <body>
   <div id="app" class="sp-app">
@@ -22,6 +22,7 @@
         <div id="homePills" class="sp-filter-pills" role="tablist">
           <button class="sp-pill active" data-hf="all" type="button">همه</button>
           <button class="sp-pill" data-hf="audio" type="button">پخش کامل</button>
+          <button class="sp-pill" data-hf="compare" type="button">⚖️ یک بیت، چند آواز</button>
           <button class="sp-pill" data-hf="playlists" type="button">پلی‌لیست‌ها</button>
           <button class="sp-pill" data-hf="artists" type="button">هنرمندان</button>
         </div>
@@ -278,6 +279,15 @@
         </button>
       </div>
 
+      <!-- LIVE A/B PERFORMANCE SWITCHER (Same Verse in Multiple Dastgahs/Albums!) -->
+      <div id="npCompareDock" class="sp-ab-dock hidden" aria-label="مقایسهٔ زندهٔ اجراهای این بیت">
+        <div class="sp-ab-head">
+          <span class="sp-ab-kicker">⚖️ مقایسهٔ زندهٔ این بیت</span>
+          <span id="npCompareCount" class="sp-ab-count"></span>
+        </div>
+        <div id="npCompareTabs" class="sp-ab-tabs" role="tablist"></div>
+      </div>
+
       <!-- Audio Seekbar + Golden Verse Beacon + Spotify Transport -->
       <div id="npAudioControls" class="sp-np-controls">
         <div id="npSeekBar" class="sp-seek-bar" role="slider" aria-label="زمان پخش">
@@ -360,10 +370,13 @@
         <div id="npArtistChips" class="sp-credit-artists"></div>
       </div>
 
-      <!-- COMPARATIVE ARCHIVE CARD (If same verse exists in another performance) -->
-      <div id="npCompCard" class="sp-credits-card hidden">
-        <div class="sp-card-head"><span>آرشیو تطبیقی • همین بیت در اجرایی دیگر</span></div>
-        <div id="npCompList" class="sp-comp-list"></div>
+      <!-- COMPARATIVE MINI-TABLE ("تفاوت اجراها در یک نگاه") -->
+      <div id="npCompCard" class="sp-credits-card sp-comp-table-card hidden">
+        <div class="sp-card-head">
+          <span>⚖️ تفاوت اجراها در یک نگاه</span>
+          <button id="npCompShareBtn" class="sp-card-chip" type="button">اشتراک مقایسه</button>
+        </div>
+        <div id="npCompList" class="sp-comp-table"></div>
       </div>
     </div>
   </div>
@@ -408,6 +421,6 @@
   <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=3.6"></script>
+  <script src="app.js?v=3.7"></script>
 </body>
 </html>
