@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.9" />
+  <link rel="stylesheet" href="styles.css?v=4.0" />
 </head>
 <body>
   <div id="app" class="sp-app">
@@ -29,6 +29,22 @@
       </header>
 
       <div id="homeScroll" class="sp-scroll-area">
+        <!-- Skeleton Shimmer (instant Spotify perceived speed on boot) -->
+        <div id="homeSkeleton" class="sp-skel-wrap" aria-hidden="true">
+          <div class="sp-skel-grid">
+            <div class="sp-skel-tile"></div><div class="sp-skel-tile"></div>
+            <div class="sp-skel-tile"></div><div class="sp-skel-tile"></div>
+            <div class="sp-skel-tile"></div><div class="sp-skel-tile"></div>
+          </div>
+          <div class="sp-skel-heading"></div>
+          <div class="sp-skel-row">
+            <div class="sp-skel-card"></div><div class="sp-skel-card"></div><div class="sp-skel-card"></div>
+          </div>
+        </div>
+
+        <!-- Continue Listening Slim Resume Strip (shown only when paused mid-track) -->
+        <div id="continueStrip" class="sp-continue-strip hidden"></div>
+
         <!-- 2x3 Spotify Quick-Pick Grid -->
         <section id="homeQuickGrid" class="sp-quick-grid"></section>
 
@@ -45,7 +61,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
             <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
           </svg>
-          <input id="searchInput" type="search" placeholder="بیت، شاعر، نوازنده، دستگاه یا شماره (مثلاً ۱۵۰)…" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="بیت، شاعر، نوازنده، دستگاه یا شمارهٔ نوا (مثلاً ۶۷)…" autocomplete="off" />
           <button id="searchClearBtn" class="sp-search-clear hidden" type="button" aria-label="پاک کردن">×</button>
         </div>
       </div>
@@ -53,6 +69,7 @@
       <div class="sp-scroll-area">
         <div id="searchResultsWrap" class="hidden"></div>
         <div id="searchBrowseWrap">
+          <div id="searchQuickWrap" class="sp-search-quick-wrap"></div>
           <div class="sp-section-heading">مرور بر اساس ۱۳ دستگاه و آوازِ ردیف</div>
           <div id="radifGenreGrid" class="sp-genre-grid"></div>
         </div>
@@ -166,7 +183,10 @@
           <div class="sp-col-controls">
             <div class="sp-col-stats-side">
               <span id="colMetaCount" class="sp-col-meta-count"></span>
-              <button id="colAudioOnlyBtn" class="sp-audio-filter-chip" type="button">🎧 فقط پخش کامل</button>
+              <div class="sp-col-filter-row">
+                <button id="colAudioOnlyBtn" class="sp-audio-filter-chip" type="button">🎧 پخش کامل</button>
+                <button id="colSortBtn" class="sp-audio-filter-chip" type="button">🕰 سیر تاریخی</button>
+              </div>
             </div>
             <div class="sp-col-play-side">
               <button id="colShuffleBtn" class="sp-shuffle-btn" type="button" aria-label="پخش تصادفی">
@@ -240,22 +260,31 @@
   <div id="nowPlaying" class="sp-now-playing hidden" role="dialog" aria-modal="true" aria-label="در حال پخش">
     <div id="npBgGrad" class="sp-np-bg"></div>
 
-    <div class="sp-np-topbar">
+    <div id="npTopbar" class="sp-np-topbar">
       <button id="npCloseBtn" class="sp-np-topbtn" type="button" aria-label="بستن">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
       <div class="sp-np-source">
+        <span class="sp-np-drag-pill" aria-hidden="true"></span>
         <span class="sp-np-from">در حال پخش از</span>
         <span id="npContextName" class="sp-np-ctx">گنجینهٔ خنیاگران</span>
       </div>
-      <button id="npShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
-          <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
-        </svg>
-      </button>
+      <div class="sp-np-top-actions">
+        <button id="npSleepBtn" class="sp-np-topbtn sp-sleep-btn" type="button" aria-label="تایمر خواب" title="تایمر خواب">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <span id="npSleepBadge" class="sp-sleep-badge hidden"></span>
+        </button>
+        <button id="npShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
+            <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div id="npScroll" class="sp-np-scroll">
@@ -352,6 +381,11 @@
               <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
             </svg>
           </button>
+          <button id="npQueueBtn" class="sp-extra-icon-btn" type="button" aria-label="صف پخش" title="صف پخش">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -411,12 +445,18 @@
         <div id="lmTitle" class="sp-lm-title">متن کامل شعر</div>
         <div id="lmSub" class="sp-lm-sub"></div>
       </div>
-      <button id="lmShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
-          <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
-        </svg>
-      </button>
+      <div class="sp-lm-head-right">
+        <div class="sp-font-stepper" role="group" aria-label="اندازه فونت شعر">
+          <button id="lmFontDecBtn" type="button" aria-label="کوچک‌تر">آ-</button>
+          <button id="lmFontIncBtn" type="button" aria-label="بزرگ‌تر">آ+</button>
+        </div>
+        <button id="lmShareBtn" class="sp-np-topbtn" type="button" aria-label="اشتراک">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
+            <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div id="lmScroll" class="sp-lm-scroll">
@@ -440,12 +480,62 @@
     </div>
   </div>
 
+  <!-- ================= CLEAN BOTTOM SHEETS (Sleep Timer, Queue, Story Quote Card) ================= -->
+  <div id="sheetBackdrop" class="sp-sheet-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Sleep Timer Sheet -->
+  <div id="sleepSheet" class="sp-bottom-sheet hidden" role="dialog" aria-modal="true" aria-label="تایمر خواب">
+    <div class="sp-sheet-handle"></div>
+    <div class="sp-sheet-title">🌙 تایمر خواب</div>
+    <div class="sp-sheet-sub">در پایان زمان، صدا به نرمی محو و متوقف می‌شود</div>
+    <div id="sleepOptions" class="sp-sheet-opts">
+      <button class="sp-sheet-opt" data-sleep="15" type="button"><span>۱۵ دقیقه</span><span class="sp-opt-hint">خلوت کوتاه</span></button>
+      <button class="sp-sheet-opt" data-sleep="30" type="button"><span>۳۰ دقیقه</span><span class="sp-opt-hint">پیشنهادی</span></button>
+      <button class="sp-sheet-opt" data-sleep="45" type="button"><span>۴۵ دقیقه</span><span class="sp-opt-hint">آرامش عمیق</span></button>
+      <button class="sp-sheet-opt" data-sleep="track" type="button"><span>پایان همین اثر</span><span class="sp-opt-hint">پس از اتمام آواز</span></button>
+      <button class="sp-sheet-opt danger" data-sleep="off" type="button"><span>خاموش کردن تایمر</span><span class="sp-opt-hint"></span></button>
+    </div>
+  </div>
+
+  <!-- Up Next Queue Sheet -->
+  <div id="queueSheet" class="sp-bottom-sheet sp-queue-sheet hidden" role="dialog" aria-modal="true" aria-label="صف پخش">
+    <div class="sp-sheet-handle"></div>
+    <div class="sp-sheet-head-row">
+      <span class="sp-sheet-title">☰ صفِ پخش</span>
+      <span id="queueCountTxt" class="sp-sheet-sub-inline"></span>
+    </div>
+    <div id="queueList" class="sp-queue-list"></div>
+  </div>
+
+  <!-- Share & Story Quote Card Sheet -->
+  <div id="shareSheet" class="sp-bottom-sheet sp-share-sheet hidden" role="dialog" aria-modal="true" aria-label="اشتراک‌گذاری">
+    <div class="sp-sheet-handle"></div>
+    <div class="sp-sheet-title">✨ اشتراکِ اثر و کارتِ شعر</div>
+    <div class="sp-share-card-preview-wrap">
+      <img id="shareCardPreview" class="sp-share-card-preview" src="" alt="کارت شعر خنیاگران" />
+    </div>
+    <div class="sp-share-actions">
+      <button id="shareCardSendBtn" class="sp-gold-btn sp-btn-with-ico" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span>ارسال / ذخیرهٔ کارت تصویری</span>
+      </button>
+      <button id="shareLinkSendBtn" class="sp-ghost-btn sp-btn-with-ico" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+        <span>اشتراک لینک مستقیم در تلگرام</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="sp-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=3.9"></script>
+  <script src="app.js?v=4.0"></script>
 </body>
 </html>

@@ -2488,7 +2488,416 @@ img { display: block; }
   color: #121216;
   font-size: 12.5px;
   font-weight: 700;
-  z-index: 900;
+  z-index: 950;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
   white-space: nowrap;
+}
+
+/* ==================== V4.0 SPOTIFY MICRO-POLISH (ZERO CLUTTER) ==================== */
+/* 1. Skeleton Shimmer on Boot */
+.sp-skel-wrap {
+  padding: 4px 14px 20px;
+}
+
+.sp-skel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.sp-skel-tile,
+.sp-skel-heading,
+.sp-skel-card {
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 220% 100%;
+  animation: spShimmer 1.3s ease-in-out infinite;
+}
+
+.sp-skel-tile { height: 54px; }
+.sp-skel-heading { width: 46%; height: 18px; margin-bottom: 12px; border-radius: 6px; }
+.sp-skel-row { display: flex; gap: 12px; overflow: hidden; }
+.sp-skel-card { flex: 0 0 144px; height: 176px; border-radius: 10px; }
+
+@keyframes spShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* 2. Continue Listening Slim Strip */
+.sp-continue-strip {
+  margin: 0 14px 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(226, 181, 85, 0.14) 0%, rgba(28, 28, 36, 0.92) 72%);
+  border: 1px solid rgba(226, 181, 85, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sp-cont-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+}
+
+.sp-cont-art {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.sp-cont-info { flex: 1 1 auto; min-width: 0; }
+.sp-cont-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  margin-bottom: 1px;
+}
+.sp-cont-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-cont-prog {
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.14);
+  margin-top: 5px;
+  overflow: hidden;
+  direction: ltr;
+}
+.sp-cont-prog i {
+  display: block;
+  height: 100%;
+  background: var(--gold-bright);
+}
+.sp-cont-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #140f04;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.sp-cont-dismiss {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: rgba(255,255,255,0.5);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+/* 3. Search Quick Chips & Recent Searches */
+.sp-search-quick-wrap {
+  padding: 2px 14px 10px;
+}
+.sp-sq-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.sp-sq-clear-hist {
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.sp-sq-chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.sp-sq-chips::-webkit-scrollbar { display: none; }
+.sp-sq-chip {
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.sp-sq-chip.is-recent {
+  background: rgba(226,181,85,0.12);
+  border-color: rgba(226,181,85,0.28);
+  color: var(--gold-bright);
+}
+
+/* 4. Collection Filter Row (Audio Only + Historical Sort) */
+.sp-col-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* 5. Now Playing Top Actions (Sleep Timer + Drag Handle) */
+.sp-np-drag-pill {
+  display: block;
+  width: 34px;
+  height: 3.5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.24);
+  margin: 0 auto 5px;
+}
+.sp-np-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sp-sleep-btn {
+  position: relative;
+}
+.sp-sleep-btn.active {
+  color: var(--gold-bright);
+}
+.sp-sleep-badge {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #140f04;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sp-now-playing.is-dragging {
+  transition: none !important;
+}
+
+/* 6. Fullscreen Lyrics Font Stepper */
+.sp-lm-head-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sp-font-stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.sp-font-stepper button {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+.sp-font-stepper button:first-child {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sp-font-stepper button:active { background: rgba(255, 255, 255, 0.22); }
+
+/* 7. Clean Spotify Frosted Bottom Sheets (Sleep / Queue / Share Card) */
+.sp-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 840;
+  background: rgba(6, 6, 10, 0.64);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.sp-bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 860;
+  max-height: 78vh;
+  background: #17171f;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 18px calc(20px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -16px 46px rgba(0, 0, 0, 0.65);
+  animation: spSheetUp 0.24s var(--ease);
+}
+
+@keyframes spSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sp-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.24);
+  margin: 0 auto 2px;
+}
+
+.sp-sheet-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sp-sheet-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  text-align: right;
+}
+
+.sp-sheet-sub,
+.sp-sheet-sub-inline {
+  font-size: 12px;
+  color: var(--text-sub);
+  text-align: right;
+}
+
+.sp-sheet-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.sp-sheet-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.sp-sheet-opt.active {
+  background: rgba(226, 181, 85, 0.18);
+  border-color: rgba(226, 181, 85, 0.55);
+  color: var(--gold-bright);
+}
+
+.sp-sheet-opt.danger {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.sp-opt-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+
+.sp-queue-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 52vh;
+  padding-bottom: 4px;
+}
+
+.sp-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: right;
+}
+
+.sp-queue-row.is-now {
+  background: rgba(226, 181, 85, 0.15);
+  border: 1px solid rgba(226, 181, 85, 0.35);
+}
+
+.sp-queue-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.sp-queue-row-info { flex: 1 1 auto; min-width: 0; }
+.sp-queue-row-t {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-queue-row.is-now .sp-queue-row-t { color: var(--gold-bright); }
+.sp-queue-row-s { font-size: 11px; color: var(--text-sub); }
+
+/* Share Story Quote Card Preview */
+.sp-share-card-preview-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.sp-share-card-preview {
+  max-height: 330px;
+  max-width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 181, 85, 0.32);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  background: #101016;
+}
+
+.sp-share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-btn-with-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sp-seq-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  margin-left: 5px;
 }

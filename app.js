@@ -158,6 +158,16 @@
     scrubbing: false,
     scrubSec: 0,
     falReel: null,
+    // v4.0 Spotify Micro-Polish state
+    activeSheet: null, // 'sleep' | 'queue' | 'share'
+    sleepMode: 'off', // 'off' | 'track' | number(min)
+    sleepEndsAt: 0,
+    sleepTick: null,
+    sleepFading: false,
+    lyricsFontIdx: 1, // 0=15px, 1=17.5px, 2=20.5px
+    searchHist: [],
+    resumeInfo: null, // { id, time, dur }
+    shareTarget: null, // { reel, prefix, dataUrl, blob }
   };
 
   const artOf = (r) => (r && (r.albumCover || r.cover)) || 'assets/logo.png?v=5';
@@ -302,6 +312,11 @@
   // ==================== PERSISTENCE (Telegram CloudStorage + localStorage) ====================
   const FAV_KEY = 'khoniagaran_favs_v3';
   const REC_KEY = 'khoniagaran_recent_v3';
+  const RESUME_KEY = 'khoniagaran_resume_v4';
+  const SHIST_KEY = 'khoniagaran_shist_v4';
+  const LFONT_KEY = 'khoniagaran_lfont_v4';
+  const LYRICS_FONT_SIZES = [15, 17.5, 20.5];
+  const QUICK_SEARCH_CHIPS = ['حافظ', 'لطفی', 'بیداد', 'مشکاتیان', 'همایون', 'سعدی', 'دشتی', 'مولانا'];
 
   function loadStorage() {
     try {
@@ -309,7 +324,17 @@
       if (Array.isArray(f)) f.forEach((id) => state.favs.add(id));
       const rec = JSON.parse(localStorage.getItem(REC_KEY) || '[]');
       if (Array.isArray(rec)) state.recent = rec.slice(0, 30);
+      const sh = JSON.parse(localStorage.getItem(SHIST_KEY) || '[]');
+      if (Array.isArray(sh)) state.searchHist = sh.slice(0, 6);
+      const res = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null');
+      if (res && res.id && Number.isFinite(res.time)) state.resumeInfo = res;
+      const rawLf = localStorage.getItem(LFONT_KEY);
+      if (rawLf !== null) {
+        const lf = Number(rawLf);
+        if (Number.isInteger(lf) && lf >= 0 && lf < LYRICS_FONT_SIZES.length) state.lyricsFontIdx = lf;
+      }
     } catch (_) {}
+    applyLyricsFontSize();
 
     if (tg && tg.CloudStorage && tg.CloudStorage.getItems) {
       try {
@@ -672,6 +697,55 @@
     });
   }
 
+  function renderSearchQuickChips() {
+    const wrap = $('searchQuickWrap');
+    if (!wrap) return;
+    const hist = state.searchHist || [];
+    const parts = [];
+    if (hist.length) {
+      parts.push(`
+        <div class="sp-sq-label-row">
+          <span>جستجوهای اخیر</span>
+          <button id="clearSearchHistBtn" class="sp-sq-clear-hist" type="button">پاک کردن</button>
+        </div>
+        <div class="sp-sq-chips" style="margin-bottom:10px">
+          ${hist.map((q) => `<button class="sp-sq-chip is-recent" data-sq="${esc(q)}" type="button">↺ ${esc(q)}</button>`).join('')}
+        </div>
+      `);
+    }
+    parts.push(`
+      <div class="sp-sq-label-row"><span>پیشنهادهای سریع</span></div>
+      <div class="sp-sq-chips">
+        ${QUICK_SEARCH_CHIPS.map((q) => `<button class="sp-sq-chip" data-sq="${esc(q)}" type="button">${esc(q)}</button>`).join('')}
+      </div>
+    `);
+    wrap.innerHTML = parts.join('');
+    wrap.querySelectorAll('[data-sq]').forEach((b) => {
+      b.addEventListener('click', () => {
+        haptic('selection');
+        $('searchInput').value = b.dataset.sq;
+        renderSearchResults();
+      });
+    });
+    const clr = $('clearSearchHistBtn');
+    if (clr) {
+      clr.addEventListener('click', () => {
+        haptic('selection');
+        state.searchHist = [];
+        try { localStorage.removeItem(SHIST_KEY); } catch (_) {}
+        renderSearchQuickChips();
+      });
+    }
+  }
+
+  function recordSearchQuery(raw) {
+    const clean = String(raw || '').trim();
+    if (clean.length < 2) return;
+    state.searchHist = [clean, ...(state.searchHist || []).filter((x) => x !== clean)].slice(0, 6);
+    try { localStorage.setItem(SHIST_KEY, JSON.stringify(state.searchHist)); } catch (_) {}
+    renderSearchQuickChips();
+  }
+
   function renderSearchResults() {
     const raw = $('searchInput').value;
     const q = normFa(raw);
@@ -686,13 +760,24 @@
     $('searchBrowseWrap').classList.add('hidden');
     $('searchResultsWrap').classList.remove('hidden');
 
+    const numMatch = normDigits(raw).replace(/نوای|شماره|av|-/gi, '').trim();
+    const isSeqNum = /^\d{1,3}$/.test(numMatch);
+    const seqTarget = isSeqNum ? Number(numMatch) : -1;
+
     const matchedArtists = (state.catalog.artists || []).filter((a) => normFa(`${a.name} ${a.role}`).includes(q)).slice(0, 4);
     const matchedPoets = (state.catalog.poets || []).filter((p) => normFa(p.name).includes(q)).slice(0, 3);
     const matchedReels = state.reels
-      .filter((r) =>
-        normFa(`${r.id} ${r.num} ${r.firstLine} ${(r.verseLines || []).join(' ')} ${r.poet} ${r.album} ${r.instrumentalists} ${modeNameOf(r)}`).includes(q)
-      )
-      .sort((a, b) => (b.audioUrl ? 1 : 0) - (a.audioUrl ? 1 : 0));
+      .filter((r) => {
+        if (isSeqNum && (r.channelSeq === seqTarget || r.num === seqTarget)) return true;
+        const seqStr = r.channelSeq ? `نوای ${r.channelSeq} شماره ${r.channelSeq} ${r.channelSeq}` : '';
+        return normFa(`${r.id} ${r.num} ${seqStr} ${r.firstLine} ${(r.verseLines || []).join(' ')} ${r.poet} ${r.album} ${r.instrumentalists} ${modeNameOf(r)}`).includes(q);
+      })
+      .sort((a, b) => {
+        const aExact = isSeqNum && a.channelSeq === seqTarget ? 2 : (isSeqNum && a.num === seqTarget ? 1 : 0);
+        const bExact = isSeqNum && b.channelSeq === seqTarget ? 2 : (isSeqNum && b.num === seqTarget ? 1 : 0);
+        if (bExact !== aExact) return bExact - aExact;
+        return (b.audioUrl ? 1 : 0) - (a.audioUrl ? 1 : 0);
+      });
 
     const parts = [];
     if (matchedArtists.length || matchedPoets.length) {
@@ -902,6 +987,27 @@
     };
     if (cfg.audioOnly) tracks = playable;
 
+    // Historical Chronological Sort Toggle ("سیر تاریخی" 1350 -> 1390 vs default newest)
+    const sortBtn = $('colSortBtn');
+    if (sortBtn) {
+      const datedCount = tracks.filter((r) => /^\d{4}/.test(normDigits(r.year || ''))).length;
+      sortBtn.classList.toggle('hidden', tracks.length < 3 || datedCount < 2);
+      sortBtn.classList.toggle('active', cfg.sortMode === 'chrono');
+      sortBtn.textContent = cfg.sortMode === 'chrono' ? '🕰 سیر تاریخی ✓' : '🕰 سیر تاریخی';
+      sortBtn.onclick = () => {
+        haptic('selection');
+        cfg.sortMode = cfg.sortMode === 'chrono' ? 'default' : 'chrono';
+        renderCollectionTracks();
+      };
+      if (cfg.sortMode === 'chrono') {
+        tracks = tracks.slice().sort((a, b) => {
+          const ya = Number((normDigits(a.year || '').match(/\d{4}/) || ['9999'])[0]);
+          const yb = Number((normDigits(b.year || '').match(/\d{4}/) || ['9999'])[0]);
+          return ya - yb;
+        });
+      }
+    }
+
     $('colPlayAllBtn').onclick = () => {
       if (!playable.length) return showToast('هنوز فایل صوتی کامل در این مجموعه ثبت نشده');
       haptic('medium');
@@ -952,6 +1058,7 @@
           <div class="sp-track-title">${esc(r.firstLine)}</div>
           <div class="sp-track-sub">
             ${r.audioUrl ? '<span class="sp-audio-tag">پخش کامل</span>' : ''}
+            ${r.channelSeq ? `<span class="sp-seq-tag">نوای ${toFa(r.channelSeq)}</span>` : ''}
             ${cmpG ? `<span class="sp-cmp-badge">⚖️ ${toFa(cmpG.ids.length)} اجرا</span>` : ''}
             <span>${esc(subParts)}</span>
           </div>
@@ -1154,7 +1261,7 @@
       if (state.falReel) playTrack(state.falReel, [state.falReel], 'فالِ آواز', !!state.falReel.audioUrl, true, true);
     });
     $('falShareBtn').addEventListener('click', () => {
-      if (state.falReel) shareReel(state.falReel, 'فالِ آواز من در گنجینهٔ خنیاگران:');
+      if (state.falReel) openShareSheet(state.falReel, 'فالِ آواز من در گنجینهٔ خنیاگران:');
     });
     $('falAgainBtn').addEventListener('click', () => {
       haptic('selection');
@@ -1313,8 +1420,9 @@
     $('npChannelBtn').textContent = reel.isAltOnly ? '🎬 ریلز این بیت' : '🎬 ریلز در کانال';
     $('npChannelBtn').onclick = openCh;
     $('npChannelBtnAlt').onclick = openCh;
-    $('npShareBtn').onclick = () => shareReel(reel);
-    $('npShareLyricsBtn').onclick = () => shareReel(reel, 'بیت برگزیده از گنجینهٔ خنیاگران:');
+    $('npShareBtn').onclick = () => openShareSheet(reel);
+    $('npShareLyricsBtn').onclick = () => openShareSheet(reel, 'بیت برگزیده از گنجینهٔ خنیاگران:');
+    updateMediaSession(reel);
 
     // Audio wiring
     if (reel.audioUrl) {
@@ -1547,14 +1655,33 @@
     audio.addEventListener('waiting', () => { $('npStatusTxt').textContent = 'در حال دریافت صوت…'; });
     audio.addEventListener('pause', () => setPlayVisuals(false));
     audio.addEventListener('error', () => { $('npStatusTxt').textContent = 'خطا در اتصال صوتی'; setPlayVisuals(false); });
+    let lastResumeSave = 0;
     audio.addEventListener('progress', updateBufferUI);
     audio.addEventListener('loadeddata', updateBufferUI);
     audio.addEventListener('timeupdate', () => {
       if (state.scrubbing) return; // Never fight user's finger while dragging!
       const dur = getCurrentDuration();
       updateSeekUI(audio.currentTime, dur);
+      updateMediaPositionState(audio.currentTime, dur);
+      const now = Date.now();
+      if (now - lastResumeSave > 4000) {
+        lastResumeSave = now;
+        saveResumeProgress();
+      }
     });
+    audio.addEventListener('pause', () => {
+      setPlayVisuals(false);
+      saveResumeProgress();
+    });
+    window.addEventListener('pagehide', saveResumeProgress);
     audio.addEventListener('ended', () => {
+      clearResumeProgress();
+      if (state.sleepMode === 'track') {
+        cancelSleepTimer(false);
+        setPlayVisuals(false);
+        showToast('🌙 تایمر خواب • پخش در پایان اثر متوقف شد');
+        return;
+      }
       if (state.repeat) { seekTo(0); audio.play().catch(() => {}); }
       else stepQueue(1);
     });
@@ -1574,7 +1701,15 @@
     $('lmPlayBtn').addEventListener('click', togglePlay);
     $('npExpandLyricsBtn').addEventListener('click', openLyricsModal);
     $('lmCloseBtn').addEventListener('click', closeLyricsModal);
-    $('lmShareBtn').addEventListener('click', () => state.playingReel && shareReel(state.playingReel, 'شعر برگزیده از گنجینهٔ خنیاگران:'));
+    $('lmShareBtn').addEventListener('click', () => state.playingReel && openShareSheet(state.playingReel, 'شعر برگزیده از گنجینهٔ خنیاگران:'));
+    if ($('lmFontDecBtn')) $('lmFontDecBtn').addEventListener('click', () => stepLyricsFontSize(-1));
+    if ($('lmFontIncBtn')) $('lmFontIncBtn').addEventListener('click', () => stepLyricsFontSize(1));
+    if ($('npSleepBtn')) $('npSleepBtn').addEventListener('click', openSleepSheet);
+    if ($('npQueueBtn')) $('npQueueBtn').addEventListener('click', openQueueSheet);
+    if ($('sheetBackdrop')) $('sheetBackdrop').addEventListener('click', closeAllSheets);
+    bindSleepOptions();
+    bindNowPlayingSwipeDown();
+    bindMediaSessionActions();
     $('lmJumpVerseBtn').addEventListener('click', () => {
       if (!state.playingReel || state.playingReel.verseStartSec == null) return;
       haptic('medium');
@@ -1742,7 +1877,439 @@
     }, true);
   }
 
-  function shareReel(reel, prefix = '') {
+    // ==================== V4.0 SPOTIFY MICRO-POLISH ENGINE ====================
+    // A. MediaSession API (Lock Screen Cover Art & Bluetooth Headphone Controls!)
+    function updateMediaSession(reel) {
+      if (!('mediaSession' in navigator) || !reel) return;
+      try {
+        const absArt = new URL(artOf(reel), window.location.href).href;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: reel.firstLine || reel.title || 'خنیاگران',
+          artist: `${reel.vocalist || 'محمدرضا شجریان'} • ${modeNameOf(reel)}`,
+          album: reel.album || 'گنجینهٔ خنیاگران',
+          artwork: [
+            { src: absArt, sizes: '480x480', type: 'image/webp' },
+          ],
+        });
+      } catch (_) {}
+    }
+
+    function updateMediaPositionState(cur, dur) {
+      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+      if (!Number.isFinite(dur) || dur <= 0 || !Number.isFinite(cur)) return;
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: dur,
+          playbackRate: audio.playbackRate || 1,
+          position: Math.max(0, Math.min(cur, dur)),
+        });
+      } catch (_) {}
+    }
+
+    function bindMediaSessionActions() {
+      if (!('mediaSession' in navigator)) return;
+      const safeSet = (act, fn) => { try { navigator.mediaSession.setActionHandler(act, fn); } catch (_) {} };
+      safeSet('play', () => audio.play().catch(() => {}));
+      safeSet('pause', () => audio.pause());
+      safeSet('previoustrack', () => stepQueue(-1));
+      safeSet('nexttrack', () => stepQueue(1));
+      safeSet('seekbackward', (d) => seekBy(-(d && d.seekOffset ? d.seekOffset : 10)));
+      safeSet('seekforward', (d) => seekBy(d && d.seekOffset ? d.seekOffset : 10));
+      safeSet('seekto', (d) => { if (d && Number.isFinite(d.seekTime)) seekTo(d.seekTime); });
+    }
+
+    // B. Continue Listening (Save & Slim Resume Banner on Home)
+    function saveResumeProgress() {
+      const r = state.playingReel;
+      const dur = getCurrentDuration();
+      const cur = audio.currentTime || 0;
+      if (!r || !r.audioUrl || !dur || cur < 10 || cur > dur - 12) return;
+      state.resumeInfo = { id: r.id, time: Math.round(cur), dur: Math.round(dur) };
+      try { localStorage.setItem(RESUME_KEY, JSON.stringify(state.resumeInfo)); } catch (_) {}
+      renderContinueStrip();
+    }
+
+    function clearResumeProgress() {
+      state.resumeInfo = null;
+      try { localStorage.removeItem(RESUME_KEY); } catch (_) {}
+      renderContinueStrip();
+    }
+
+    function renderContinueStrip() {
+      const el = $('continueStrip');
+      if (!el) return;
+      const info = state.resumeInfo;
+      const r = info && state.byId.get(info.id);
+      if (!r || !r.audioUrl || state.homeFilter !== 'all') {
+        el.classList.add('hidden');
+        return;
+      }
+      const pct = info.dur > 0 ? Math.max(4, Math.min(96, Math.round((info.time / info.dur) * 100))) : 0;
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <button class="sp-cont-main" id="contResumeBtn" type="button">
+          <img class="sp-cont-art" src="${esc(artOf(r))}" alt="" />
+          <div class="sp-cont-info">
+            <div class="sp-cont-kicker">ادامهٔ شنیدن از ${fmtTime(info.time)}</div>
+            <div class="sp-cont-title">${esc(r.firstLine)}</div>
+            <div class="sp-cont-prog"><i style="width:${pct}%"></i></div>
+          </div>
+          <span class="sp-cont-play">▶</span>
+        </button>
+        <button class="sp-cont-dismiss" id="contDismissBtn" type="button" aria-label="بستن">×</button>
+      `;
+      $('contResumeBtn').onclick = () => {
+        haptic('light');
+        playTrack(r, state.reels.filter((x) => !!x.audioUrl), 'ادامهٔ شنیدن', true, false, true);
+        seekTo(info.time);
+      };
+      $('contDismissBtn').onclick = () => {
+        haptic('selection');
+        clearResumeProgress();
+      };
+    }
+
+    // C. Bottom Sheet Helpers (Sleep Timer, Up Next Queue, Share Quote Card)
+    function openSheet(name) {
+      closeAllSheets(true);
+      state.activeSheet = name;
+      $('sheetBackdrop').classList.remove('hidden');
+      $(`${name}Sheet`).classList.remove('hidden');
+      syncBackButton();
+    }
+
+    function closeAllSheets(silent = false) {
+      state.activeSheet = null;
+      ['sleep', 'queue', 'share'].forEach((n) => {
+        const el = $(`${n}Sheet`);
+        if (el) el.classList.add('hidden');
+      });
+      const bd = $('sheetBackdrop');
+      if (bd) bd.classList.add('hidden');
+      if (!silent) syncBackButton();
+    }
+
+    // D. Smart Sleep Timer with 5-Second Gentle Fade-Out!
+    function openSleepSheet() {
+      haptic('selection');
+      $('sleepOptions').querySelectorAll('.sp-sheet-opt').forEach((b) => {
+        b.classList.toggle('active', String(state.sleepMode) === b.dataset.sleep);
+      });
+      openSheet('sleep');
+    }
+
+    function bindSleepOptions() {
+      const box = $('sleepOptions');
+      if (!box) return;
+      box.querySelectorAll('.sp-sheet-opt').forEach((b) => {
+        b.addEventListener('click', () => {
+          const val = b.dataset.sleep;
+          haptic('medium');
+          if (val === 'off') {
+            cancelSleepTimer(true);
+          } else if (val === 'track') {
+            cancelSleepTimer(false);
+            state.sleepMode = 'track';
+            updateSleepUI();
+            showToast('🌙 تایمر خواب روی پایان همین اثر تنظیم شد');
+          } else {
+            const mins = Number(val) || 15;
+            cancelSleepTimer(false);
+            state.sleepMode = mins;
+            state.sleepEndsAt = Date.now() + mins * 60 * 1000;
+            state.sleepTick = setInterval(tickSleepTimer, 1000);
+            updateSleepUI();
+            showToast(`🌙 تایمر خواب برای ${toFa(mins)} دقیقه فعال شد`);
+          }
+          closeAllSheets();
+        });
+      });
+    }
+
+    function updateSleepUI() {
+      const btn = $('npSleepBtn');
+      const badge = $('npSleepBadge');
+      if (!btn || !badge) return;
+      const on = state.sleepMode !== 'off';
+      btn.classList.toggle('active', on);
+      badge.classList.toggle('hidden', !on);
+      if (state.sleepMode === 'track') {
+        badge.textContent = 'پایان';
+      } else if (on && state.sleepEndsAt) {
+        const rem = Math.max(0, Math.ceil((state.sleepEndsAt - Date.now()) / 1000));
+        badge.textContent = fmtTime(rem);
+      }
+    }
+
+    function tickSleepTimer() {
+      if (state.sleepMode === 'off' || state.sleepMode === 'track') return;
+      const remMs = state.sleepEndsAt - Date.now();
+      updateSleepUI();
+      if (remMs <= 5000 && !state.sleepFading) {
+        state.sleepFading = true;
+        const startVol = audio.volume || 1;
+        const steps = 25;
+        let step = 0;
+        const fadeInt = setInterval(() => {
+          step += 1;
+          audio.volume = Math.max(0, startVol * (1 - step / steps));
+          if (step >= steps) {
+            clearInterval(fadeInt);
+            audio.pause();
+            audio.volume = 1;
+            cancelSleepTimer(false);
+            showToast('🌙 شب خوش • پخش با آرامش متوقف شد');
+          }
+        }, 200);
+      }
+    }
+
+    function cancelSleepTimer(notify = false) {
+      if (state.sleepTick) { clearInterval(state.sleepTick); state.sleepTick = null; }
+      state.sleepMode = 'off';
+      state.sleepEndsAt = 0;
+      state.sleepFading = false;
+      audio.volume = 1;
+      updateSleepUI();
+      if (notify) showToast('تایمر خواب خاموش شد');
+    }
+
+    // E. Up Next Queue Sheet
+    function openQueueSheet() {
+      haptic('selection');
+      const q = (state.queue || []).filter((r) => !!r.audioUrl);
+      const list = $('queueList');
+      const curId = state.playingReel ? state.playingReel.id : '';
+      const curIdx = q.findIndex((r) => r.id === curId);
+      const ordered = curIdx >= 0 ? [...q.slice(curIdx), ...q.slice(0, curIdx)] : q;
+      $('queueCountTxt').textContent = `${toFa(ordered.length)} اثر در صف`;
+      list.innerHTML = ordered.slice(0, 40).map((r) => {
+        const isNow = r.id === curId;
+        return `
+          <button class="sp-queue-row${isNow ? ' is-now' : ''}" data-qid="${esc(r.id)}" type="button">
+            <img src="${esc(artOf(r))}" alt="" loading="lazy" />
+            <div class="sp-queue-row-info">
+              <div class="sp-queue-row-t">${isNow ? '▶ ' : ''}${esc(r.firstLine)}</div>
+              <div class="sp-queue-row-s">${esc([modeNameOf(r), r.poet].filter(Boolean).join(' • '))}</div>
+            </div>
+          </button>
+        `;
+      }).join('') || '<div style="padding:20px;text-align:center;color:var(--text-sub);font-size:12.5px">صف پخش خالی است.</div>';
+      list.querySelectorAll('[data-qid]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const target = state.byId.get(b.dataset.qid);
+          if (target) playTrack(target, q, state.contextName, true, false, true);
+          closeAllSheets();
+        });
+      });
+      openSheet('queue');
+    }
+
+    // F. Swipe Down to Minimize Now Playing (Spotify native gesture!)
+    function bindNowPlayingSwipeDown() {
+      const np = $('nowPlaying');
+      const top = $('npTopbar');
+      let sy = 0, dy = 0, dragging = false;
+      const onStart = (e) => {
+        if (!state.npOpen || state.activeSheet) return;
+        if (e.target.closest('button')) return;
+        sy = e.clientY;
+        dy = 0;
+        dragging = true;
+        np.classList.add('is-dragging');
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.clientY - sy);
+        if (dy > 4) np.style.transform = `translateY(${dy}px)`;
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        np.classList.remove('is-dragging');
+        if (dy > 90) {
+          np.style.transform = '';
+          haptic('light');
+          closeNowPlaying();
+        } else {
+          np.style.transform = '';
+        }
+      };
+      top.addEventListener('pointerdown', onStart);
+      top.addEventListener('pointermove', onMove);
+      top.addEventListener('pointerup', onEnd);
+      top.addEventListener('pointercancel', onEnd);
+    }
+
+    // G. Fullscreen Lyrics Font Size Stepper (persisted)
+    function applyLyricsFontSize() {
+      const px = LYRICS_FONT_SIZES[state.lyricsFontIdx] || 17.5;
+      const el = $('lmBody');
+      if (el) el.style.fontSize = `${px}px`;
+    }
+
+    function stepLyricsFontSize(delta) {
+      const next = Math.max(0, Math.min(LYRICS_FONT_SIZES.length - 1, state.lyricsFontIdx + delta));
+      if (next === state.lyricsFontIdx) return;
+      state.lyricsFontIdx = next;
+      haptic('selection');
+      applyLyricsFontSize();
+      try { localStorage.setItem(LFONT_KEY, String(next)); } catch (_) {}
+    }
+
+    // H. On-Device Story/Telegram Artistic Verse Quote Card (HTML5 Canvas)
+    async function renderQuoteCardCanvas(reel, kicker = '') {
+      const W = 1080, H = 1350;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext('2d');
+      const a = (reel && reel.aura) || [64, 46, 30];
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, `rgb(${Math.round(a[0]*0.95)}, ${Math.round(a[1]*0.95)}, ${Math.round(a[2]*0.95)})`);
+      grad.addColorStop(0.55, `rgb(${Math.round(a[0]*0.38)}, ${Math.round(a[1]*0.38)}, ${Math.round(a[2]*0.38)})`);
+      grad.addColorStop(1, '#0d0d13');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Islamic golden double border frame
+      ctx.strokeStyle = 'rgba(226, 181, 85, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(46, 46, W - 92, H - 92);
+      ctx.strokeStyle = 'rgba(226, 181, 85, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(62, 62, W - 124, H - 124);
+
+      // Load album cover cleanly
+      const loadImg = (src) => new Promise((res) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+      const artImg = await loadImg(artOf(reel));
+      if (artImg) {
+        const sz = 360, x = (W - sz) / 2, y = 148, r = 34;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 18;
+        ctx.beginPath();
+        ctx.roundRect(x, y, sz, sz, r);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(artImg, x, y, sz, sz);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(226, 181, 85, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(x, y, sz, sz, r);
+        ctx.stroke();
+      }
+
+      // Kicker / Mode badge
+      ctx.textAlign = 'center';
+      ctx.direction = 'rtl';
+      ctx.fillStyle = '#f2cc74';
+      ctx.font = '700 28px Vazirmatn, Tahoma, sans-serif';
+      const topLabel = kicker ? kicker.replace(/[:：]\s*$/, '') : `✦ ${modeNameOf(reel)} ✦`;
+      ctx.fillText(topLabel, W / 2, 595);
+
+      // Verse lines (wrap cleanly if long)
+      const vLines = (reel.verseLines && reel.verseLines.length ? reel.verseLines : [reel.firstLine]).slice(0, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 46px Vazirmatn, Tahoma, sans-serif';
+      let yCur = 695;
+      for (const ln of vLines) {
+        const words = String(ln || '').split(/\s+/);
+        let buf = '';
+        for (const w of words) {
+          const cand = buf ? `${buf} ${w}` : w;
+          if (ctx.measureText(cand).width > W - 190 && buf) {
+            ctx.fillText(buf, W / 2, yCur);
+            yCur += 74;
+            buf = w;
+          } else buf = cand;
+        }
+        if (buf) { ctx.fillText(buf, W / 2, yCur); yCur += 84; }
+      }
+
+      // Divider
+      ctx.strokeStyle = 'rgba(226, 181, 85, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 140, yCur + 22);
+      ctx.lineTo(W / 2 + 140, yCur + 22);
+      ctx.stroke();
+
+      // Artist & Credits
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '700 32px Vazirmatn, Tahoma, sans-serif';
+      ctx.fillText(reel.vocalist || 'محمدرضا شجریان', W / 2, yCur + 88);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.font = '500 26px Vazirmatn, Tahoma, sans-serif';
+      const modeStr = modeNameOf(reel);
+      const albumRaw = String(reel.album || '').split(/[–—(]/)[0].trim();
+      const firstPart = kicker ? modeStr : (albumRaw && !albumRaw.includes(modeStr) ? albumRaw : '');
+      const metaLine = [firstPart, reel.poet ? `شعر: ${reel.poet}` : '', reel.year ? toFa(reel.year) : ''].filter(Boolean).join('  •  ');
+      ctx.fillText(metaLine, W / 2, yCur + 138);
+
+      // Brand footer (Unicode LRI..PDI ensures @khoniaagaran never flips in RTL canvas)
+      ctx.fillStyle = '#e2b555';
+      ctx.font = '800 28px Vazirmatn, Tahoma, sans-serif';
+      ctx.fillText('خنیاگران  •  \u2066@khoniaagaran\u2069', W / 2, H - 96);
+
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      const dataUrl = cv.toDataURL('image/png');
+      return { blob, dataUrl };
+    }
+
+    async function openShareSheet(reel, prefix = '') {
+      if (!reel) return;
+      haptic('light');
+      state.shareTarget = { reel, prefix, blob: null, dataUrl: '' };
+      openSheet('share');
+      $('shareCardPreview').src = '';
+      const { blob, dataUrl } = await renderQuoteCardCanvas(reel, prefix.includes('فال') ? '✦ فالِ آوازِ خنیاگران ✦' : '');
+      if (state.shareTarget && state.shareTarget.reel.id === reel.id) {
+        state.shareTarget.blob = blob;
+        state.shareTarget.dataUrl = dataUrl;
+        $('shareCardPreview').src = dataUrl;
+      }
+      $('shareLinkSendBtn').onclick = () => {
+        closeAllSheets();
+        shareReel(reel, prefix);
+      };
+      $('shareCardSendBtn').onclick = async () => {
+        haptic('medium');
+        const st = state.shareTarget;
+        if (!st || !st.blob) return;
+        const file = new File([st.blob], `khoniagaran_${reel.id}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'خنیاگران',
+              text: `«${reel.firstLine}» — ${reel.vocalist} (@khoniaagaran)`,
+            });
+            closeAllSheets();
+            return;
+          } catch (_) {}
+        }
+        const a = document.createElement('a');
+        a.href = st.dataUrl;
+        a.download = `khoniagaran_${reel.id}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('کارت تصویری ذخیره شد ✨');
+        closeAllSheets();
+      };
+    }
+
+    function shareReel(reel, prefix = '') {
     const bot = (state.catalog.brand && state.catalog.brand.telegramBot) || 'khoniagaran_bot';
     const link = `https://t.me/${bot}?startapp=${encodeURIComponent(reel.id)}`;
     const text = [prefix, `«${reel.firstLine}»`, `${reel.vocalist} — ${modeNameOf(reel)}`].filter(Boolean).join('\n');
@@ -1767,7 +2334,7 @@
 
   function syncBackButton() {
     if (!tg || !tg.BackButton) return;
-    if (state.lmOpen || state.npOpen || state.collection || state.tab !== 'home') tg.BackButton.show();
+    if (state.activeSheet || state.lmOpen || state.npOpen || state.collection || state.tab !== 'home') tg.BackButton.show();
     else tg.BackButton.hide();
   }
 
@@ -1785,6 +2352,7 @@
         state.homeFilter = p.dataset.hf;
         $('homePills').querySelectorAll('.sp-pill').forEach((x) => x.classList.toggle('active', x === p));
         renderHome();
+        renderContinueStrip();
       });
     });
 
@@ -1801,6 +2369,10 @@
     $('homeAvatarBtn').addEventListener('click', () => { haptic('selection'); switchTab('library'); });
 
     $('searchInput').addEventListener('input', renderSearchResults);
+    $('searchInput').addEventListener('change', () => recordSearchQuery($('searchInput').value));
+    $('searchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') recordSearchQuery($('searchInput').value);
+    });
     $('searchClearBtn').addEventListener('click', () => {
       $('searchInput').value = '';
       renderSearchResults();
@@ -1809,6 +2381,7 @@
 
     if (tg && tg.BackButton) {
       tg.BackButton.onClick(() => {
+        if (state.activeSheet) return closeAllSheets();
         if (state.lmOpen) return closeLyricsModal();
         if (state.npOpen) return closeNowPlaying();
         if (state.collection) return closeCollection();
@@ -1891,7 +2464,11 @@
       bindNav();
       bindAudio();
       bindFal();
+      const skel = $('homeSkeleton');
+      if (skel) skel.classList.add('hidden');
       renderHome();
+      renderContinueStrip();
+      renderSearchQuickChips();
       renderRadifGenreGrid();
       renderLibrary();
       handleDeepLink();
