@@ -155,6 +155,8 @@
     shuffle: false,
     repeat: false,
     pendingSeek: null,
+    scrubbing: false,
+    scrubSec: 0,
     falReel: null,
   };
 
@@ -1308,7 +1310,7 @@
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, '_blank');
     };
-    $('npChannelBtn').textContent = reel.isAltOnly ? '🎬 ریلز این بیت در کانال' : '🎬 تماشای ریلز در کانال';
+    $('npChannelBtn').textContent = reel.isAltOnly ? '🎬 ریلز این بیت' : '🎬 ریلز در کانال';
     $('npChannelBtn').onclick = openCh;
     $('npChannelBtnAlt').onclick = openCh;
     $('npShareBtn').onclick = () => shareReel(reel);
@@ -1442,9 +1444,15 @@
     $('miniBar').classList.toggle('hidden', !show);
   }
 
+  function getCurrentDuration() {
+    return Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : (state.playingReel && state.playingReel.trackLengthSec) || 0;
+  }
+
   function seekTo(sec) {
-    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
-    const clamped = Math.max(0, dur ? Math.min(sec, dur - 0.5) : sec);
+    const dur = getCurrentDuration();
+    const clamped = Math.max(0, dur ? Math.min(sec, Math.max(0, dur - 0.4)) : sec);
     if (audio.readyState >= 1) {
       audio.currentTime = clamped;
       state.pendingSeek = null;
@@ -1454,12 +1462,42 @@
     updateSeekUI(clamped, dur);
   }
 
+  function seekBy(deltaSec, btnEl = null, kickCls = '') {
+    const dur = getCurrentDuration();
+    const baseCur = state.pendingSeek != null ? state.pendingSeek : (audio.currentTime || 0);
+    const target = Math.max(0, dur ? Math.min(baseCur + deltaSec, Math.max(0, dur - 0.4)) : Math.max(0, baseCur + deltaSec));
+    haptic('light');
+    seekTo(target);
+    if (btnEl && kickCls) {
+      btnEl.classList.remove(kickCls);
+      void btnEl.offsetWidth;
+      btnEl.classList.add(kickCls);
+      setTimeout(() => btnEl.classList.remove(kickCls), 220);
+    }
+  }
+
+  function updateBufferUI() {
+    const bufEl = $('npSeekBuf');
+    if (!bufEl) return;
+    const dur = getCurrentDuration();
+    if (!dur || !audio.buffered || !audio.buffered.length) {
+      bufEl.style.width = '0%';
+      return;
+    }
+    try {
+      const end = audio.buffered.end(audio.buffered.length - 1);
+      bufEl.style.width = `${Math.max(0, Math.min(100, (end / dur) * 100))}%`;
+    } catch (_) {}
+  }
+
   function updateSeekUI(cur, dur) {
     const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
     $('npSeekFill').style.width = `${pct}%`;
     $('npSeekThumb').style.left = `${pct}%`;
     $('miniBarProgress').style.width = `${pct}%`;
     $('lmProgFill').style.width = `${pct}%`;
+    const lmThumb = $('lmSeekThumb');
+    if (lmThumb) lmThumb.style.left = `${pct}%`;
     $('npTimeCur').textContent = fmtTime(cur);
     $('lmTime').textContent = fmtTime(cur);
     if (dur > 0) $('npTimeDur').textContent = fmtTime(dur);
@@ -1509,8 +1547,11 @@
     audio.addEventListener('waiting', () => { $('npStatusTxt').textContent = 'در حال دریافت صوت…'; });
     audio.addEventListener('pause', () => setPlayVisuals(false));
     audio.addEventListener('error', () => { $('npStatusTxt').textContent = 'خطا در اتصال صوتی'; setPlayVisuals(false); });
+    audio.addEventListener('progress', updateBufferUI);
+    audio.addEventListener('loadeddata', updateBufferUI);
     audio.addEventListener('timeupdate', () => {
-      const dur = Number.isFinite(audio.duration) ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
+      if (state.scrubbing) return; // Never fight user's finger while dragging!
+      const dur = getCurrentDuration();
       updateSeekUI(audio.currentTime, dur);
     });
     audio.addEventListener('ended', () => {
@@ -1543,6 +1584,35 @@
     });
     $('npPrevBtn').addEventListener('click', () => stepQueue(-1));
     $('npNextBtn').addEventListener('click', () => stepQueue(1));
+    $('npBack10Btn').addEventListener('click', () => seekBy(-10, $('npBack10Btn'), 'kick-back'));
+    $('npFwd10Btn').addEventListener('click', () => seekBy(10, $('npFwd10Btn'), 'kick-fwd'));
+    if ($('lmBack10Btn')) $('lmBack10Btn').addEventListener('click', () => seekBy(-10));
+    if ($('lmFwd10Btn')) $('lmFwd10Btn').addEventListener('click', () => seekBy(10));
+
+    // Double-Tap on Album Artwork (left half = -10s, right half = +10s)
+    const artFrame = $('npArtFrame');
+    let lastArtTap = 0, lastArtSide = '';
+    const flashRipple = (side) => {
+      const el = $(side === 'left' ? 'npArtRippleLeft' : 'npArtRippleRight');
+      if (!el) return;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 460);
+    };
+    artFrame.addEventListener('pointerup', (e) => {
+      if (!state.playingReel || !state.playingReel.audioUrl) return;
+      const rect = artFrame.getBoundingClientRect();
+      const side = (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
+      const now = Date.now();
+      if (side === lastArtSide && (now - lastArtTap) < 330) {
+        seekBy(side === 'left' ? -10 : 10);
+        flashRipple(side);
+        lastArtTap = 0;
+      } else {
+        lastArtTap = now;
+        lastArtSide = side;
+      }
+    });
     $('npShuffleBtn').addEventListener('click', () => {
       state.shuffle = !state.shuffle;
       $('npShuffleBtn').classList.toggle('active', state.shuffle);
@@ -1563,26 +1633,93 @@
       showToast(`پرش به بیت در ${fmtTime(state.playingReel.verseStartSec)}`);
     });
 
-    // Smooth Drag Scrubbing on Now Playing Seekbar (Native Spotify feel!)
+    // Butter-Smooth 60fps Decoupled Scrubbing (updates visuals live, commits audio ONLY on release!)
     const seekBar = $('npSeekBar');
-    let scrubbing = false;
-    const seekFromClientX = (clientX) => {
+    const seekBubble = $('npSeekBubble');
+    let lastBeaconSnap = false;
+    const previewScrub = (clientX) => {
       const rect = seekBar.getBoundingClientRect();
       const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (state.playingReel && state.playingReel.trackLengthSec) || 0;
-      if (dur > 0) seekTo(pct * dur);
+      const dur = getCurrentDuration();
+      if (!dur) return;
+      let sec = pct * dur;
+      const vs = state.playingReel && state.playingReel.verseStartSec;
+      const nearVerse = vs != null && Math.abs(sec - vs) <= Math.max(2.2, dur * 0.018);
+      if (nearVerse) {
+        sec = vs;
+        if (!lastBeaconSnap) { haptic('selection'); lastBeaconSnap = true; }
+      } else {
+        lastBeaconSnap = false;
+      }
+      state.scrubSec = sec;
+      const finalPct = (sec / dur) * 100;
+      updateSeekUI(sec, dur);
+      if (seekBubble) {
+        seekBubble.textContent = nearVerse ? `📍 بیت • ${fmtTime(sec)}` : fmtTime(sec);
+        seekBubble.classList.toggle('at-verse', nearVerse);
+        seekBubble.style.left = `${Math.max(10, Math.min(90, finalPct))}%`;
+      }
     };
     seekBar.addEventListener('pointerdown', (e) => {
-      scrubbing = true;
+      e.preventDefault();
+      state.scrubbing = true;
+      lastBeaconSnap = false;
+      seekBar.classList.add('is-scrubbing');
+      if (seekBubble) seekBubble.classList.remove('hidden');
       seekBar.setPointerCapture && seekBar.setPointerCapture(e.pointerId);
-      seekFromClientX(e.clientX);
+      haptic('selection');
+      previewScrub(e.clientX);
     });
     seekBar.addEventListener('pointermove', (e) => {
-      if (scrubbing) seekFromClientX(e.clientX);
+      if (!state.scrubbing) return;
+      e.preventDefault();
+      previewScrub(e.clientX);
     });
-    const endScrub = () => { scrubbing = false; };
-    seekBar.addEventListener('pointerup', endScrub);
-    seekBar.addEventListener('pointercancel', endScrub);
+    const finishScrub = (commit) => {
+      if (!state.scrubbing) return;
+      state.scrubbing = false;
+      seekBar.classList.remove('is-scrubbing');
+      if (seekBubble) seekBubble.classList.add('hidden');
+      if (commit) seekTo(state.scrubSec);
+    };
+    seekBar.addEventListener('pointerup', () => finishScrub(true));
+    seekBar.addEventListener('pointercancel', () => finishScrub(false));
+
+    // Butter-Smooth Scrubbing in Fullscreen Lyrics Modal Seekbar too!
+    const lmSeek = $('lmSeekBar');
+    if (lmSeek) {
+      let lmScrubbing = false, lmSec = 0;
+      const lmPreview = (clientX) => {
+        const rect = lmSeek.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const dur = getCurrentDuration();
+        if (!dur) return;
+        lmSec = pct * dur;
+        updateSeekUI(lmSec, dur);
+      };
+      lmSeek.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        lmScrubbing = true;
+        state.scrubbing = true;
+        lmSeek.classList.add('is-scrubbing');
+        lmSeek.setPointerCapture && lmSeek.setPointerCapture(e.pointerId);
+        lmPreview(e.clientX);
+      });
+      lmSeek.addEventListener('pointermove', (e) => {
+        if (!lmScrubbing) return;
+        e.preventDefault();
+        lmPreview(e.clientX);
+      });
+      const endLm = (commit) => {
+        if (!lmScrubbing) return;
+        lmScrubbing = false;
+        state.scrubbing = false;
+        lmSeek.classList.remove('is-scrubbing');
+        if (commit) seekTo(lmSec);
+      };
+      lmSeek.addEventListener('pointerup', () => endLm(true));
+      lmSeek.addEventListener('pointercancel', () => endLm(false));
+    }
 
     // Horizontal Swipe Left/Right on Sticky Mini-Bar to Skip Next/Previous Track!
     const miniBar = $('miniBar');

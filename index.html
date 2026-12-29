@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>خنیاگران — تالارِ شنیداریِ آواز ایرانی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.7" />
+  <link rel="stylesheet" href="styles.css?v=3.9" />
 </head>
 <body>
   <div id="app" class="sp-app">
@@ -259,10 +259,12 @@
     </div>
 
     <div id="npScroll" class="sp-np-scroll">
-      <!-- Square Spotify Album Artwork -->
+      <!-- Square Spotify Album Artwork (Double-tap left/right for -10s/+10s seek!) -->
       <div class="sp-np-art-stage">
         <div id="npArtFrame" class="sp-np-art-frame">
           <img id="npArtImg" src="" alt="" />
+          <div id="npArtRippleLeft" class="sp-art-ripple left" aria-hidden="true"><span>↺ ۱۰-</span></div>
+          <div id="npArtRippleRight" class="sp-art-ripple right" aria-hidden="true"><span>۱۰+ ↻</span></div>
         </div>
       </div>
 
@@ -288,10 +290,12 @@
         <div id="npCompareTabs" class="sp-ab-tabs" role="tablist"></div>
       </div>
 
-      <!-- Audio Seekbar + Golden Verse Beacon + Spotify Transport -->
+      <!-- Audio Seekbar + Buffer Bar + Floating Scrub Bubble + Golden Verse Beacon + Spotify Transport -->
       <div id="npAudioControls" class="sp-np-controls">
         <div id="npSeekBar" class="sp-seek-bar" role="slider" aria-label="زمان پخش">
+          <div id="npSeekBubble" class="sp-seek-bubble hidden">۰:۰۰</div>
           <div class="sp-seek-track">
+            <div id="npSeekBuf" class="sp-seek-buf"></div>
             <div id="npSeekFill" class="sp-seek-fill"></div>
           </div>
           <div id="npVerseBeacon" class="sp-verse-beacon hidden" title="محل خوانش بیت"></div>
@@ -304,36 +308,50 @@
         </div>
 
         <div class="sp-transport">
-          <button id="npShuffleBtn" class="sp-tr-btn sm" type="button" aria-label="تصادفی">
+          <button id="npPrevBtn" class="sp-tr-btn sm-skip" type="button" aria-label="اثر قبلی">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="npBack10Btn" class="sp-tr-btn sp-tr-seek10" type="button" aria-label="۱۰ ثانیه به عقب">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8.5 11.2A10.5 10.5 0 1 1 6.5 17.5"/>
+              <polyline points="8 6.5 8.2 11.8 13.4 11.4"/>
+            </svg>
+            <span class="sp-seek10-num">۱۰</span>
+          </button>
+          <button id="npPlayBtn" class="sp-tr-play" type="button" aria-label="پخش یا توقف">
+            <span id="npPlayIcon">▶</span>
+          </button>
+          <button id="npFwd10Btn" class="sp-tr-btn sp-tr-seek10" type="button" aria-label="۱۰ ثانیه به جلو">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23.5 11.2A10.5 10.5 0 1 0 25.5 17.5"/>
+              <polyline points="24 6.5 23.8 11.8 18.6 11.4"/>
+            </svg>
+            <span class="sp-seek10-num">۱۰</span>
+          </button>
+          <button id="npNextBtn" class="sp-tr-btn sm-skip" type="button" aria-label="اثر بعدی">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="sp-np-extras-row">
+          <button id="npShuffleBtn" class="sp-extra-icon-btn" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
               <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
               <line x1="4" y1="4" x2="9" y2="9"/>
             </svg>
           </button>
-          <button id="npPrevBtn" class="sp-tr-btn" type="button" aria-label="قبلی">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          <button id="npJumpVerseBtn" class="sp-verse-jump hidden" type="button">
+            <span>📍 پرش به بیت</span>
+            <span id="npJumpVerseTime"></span>
           </button>
-          <button id="npPlayBtn" class="sp-tr-play" type="button" aria-label="پخش یا توقف">
-            <span id="npPlayIcon">▶</span>
-          </button>
-          <button id="npNextBtn" class="sp-tr-btn" type="button" aria-label="بعدی">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
-          </button>
-          <button id="npRepeatBtn" class="sp-tr-btn sm" type="button" aria-label="تکرار">
+          <button id="npChannelBtn" class="sp-channel-pill" type="button">🎬 ریلز در کانال</button>
+          <button id="npRepeatBtn" class="sp-extra-icon-btn" type="button" aria-label="تکرار" title="تکرار">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
               <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
             </svg>
           </button>
-        </div>
-
-        <div class="sp-np-extras-row">
-          <button id="npJumpVerseBtn" class="sp-verse-jump hidden" type="button">
-            <span>📍 پرش به بیت</span>
-            <span id="npJumpVerseTime"></span>
-          </button>
-          <button id="npChannelBtn" class="sp-channel-pill" type="button">🎬 تماشای ریلز در کانال</button>
         </div>
       </div>
 
@@ -406,10 +424,17 @@
     </div>
 
     <div id="lmAudioDock" class="sp-lm-dock">
-      <div class="sp-lm-prog"><div id="lmProgFill" class="sp-lm-prog-fill"></div></div>
+      <div id="lmSeekBar" class="sp-lm-seek" role="slider" aria-label="زمان پخش">
+        <div class="sp-lm-prog"><div id="lmProgFill" class="sp-lm-prog-fill"></div></div>
+        <div id="lmSeekThumb" class="sp-lm-seek-thumb"></div>
+      </div>
       <div class="sp-lm-controls">
         <button id="lmJumpVerseBtn" class="sp-card-chip hidden" type="button">📍 پرش به بیت</button>
-        <button id="lmPlayBtn" class="sp-lm-play" type="button" aria-label="پخش یا توقف">▶</button>
+        <div class="sp-lm-center-tr">
+          <button id="lmBack10Btn" class="sp-lm-seek10" type="button" aria-label="۱۰ ثانیه به عقب">↺ ۱۰</button>
+          <button id="lmPlayBtn" class="sp-lm-play" type="button" aria-label="پخش یا توقف">▶</button>
+          <button id="lmFwd10Btn" class="sp-lm-seek10" type="button" aria-label="۱۰ ثانیه به جلو">۱۰ ↻</button>
+        </div>
         <span id="lmTime" class="sp-lm-time">۰:۰۰</span>
       </div>
     </div>
@@ -421,6 +446,6 @@
   <!-- Native HTML5 Audio (No crossOrigin attribute so Archive.org streams never block) -->
   <audio id="mainAudio" preload="metadata" playsinline></audio>
 
-  <script src="app.js?v=3.8"></script>
+  <script src="app.js?v=3.9"></script>
 </body>
 </html>
