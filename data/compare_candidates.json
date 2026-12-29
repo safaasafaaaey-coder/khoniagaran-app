@@ -34,5 +34,239 @@
     "updatedAt": "2026-12-29T14:49:02.452Z",
     "approvedAt": "2026-12-29T15:00:54.527Z",
     "altId": "ALT-001"
+  },
+  {
+    "matchReelId": "AV-078",
+    "firstLine": "مشنو ای دوست که غیر از تو مرا یاری هست",
+    "verseLines": [
+      "مشنو ای دوست که غیر از تو مرا یاری هست",
+      "یا شب و روز بجز فکر توام کاری هست"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "nava"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "آب حیات — اجرای خصوصی",
+    "year": "1363",
+    "instrumentalists": "پرویز مشکاتیان (سه‌تار)، جمشید محبی (تنبک)",
+    "audioUrl": "https://s3.castbox.fm/4d/0e/f4/21eb6146978efb60e6f8ca6bb9.mp3",
+    "listenUrl": "https://khosousi.com/ab-hayat-shajarian-meshkatian/",
+    "trackTitle": "آب حیات — نوا، ۴ مهر ۱۳۶۳",
+    "trackLengthSec": 3191,
+    "verseStartSec": 814.2,
+    "verseEndSec": 140,
+    "comparisonNote": "همین بیت سعدی، این بار در نوا و در خلوت سه‌تار مشکاتیان.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.498709+00:00",
+    "id": "CMP-002",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1910.json",
+    "stagedAt": "2026-12-29T15:44:32.498775+00:00",
+    "rejectReason": "",
+    "updatedAt": "2026-12-29T15:47:35.226Z",
+    "approvedAt": "2026-12-29T15:47:41.246Z",
+    "altId": "ALT-002"
+  },
+  {
+    "matchReelId": "AV-188",
+    "firstLine": "تو را نادیدن ما غم نباشد",
+    "verseLines": [
+      "تو را نادیدن ما غم نباشد",
+      "که در خیلت به از ما کم نباشد"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "homayoun"
+    ],
+    "gushehs": [
+      "شوشتری"
+    ],
+    "album": "رندان مست",
+    "year": "1388",
+    "instrumentalists": "گروه شهناز (سرپرست: مجید درخشانی)",
+    "audioUrl": "https://dl.ganja2music.com/Ganja2Music/Archive/M/Mohammad%20Reza%20Shajarian/Album/Mohammad%20Reza%20Shajarian%20-%20Rendan%20Mast/Mohammad%20Reza%20Shajarian%20-%2006%20-%20Baade%20Saba.mp3",
+    "listenUrl": "https://fa.wikipedia.org/wiki/%D8%B1%D9%86%D8%AF%D8%A7%D9%86_%D9%85%D8%B3%D8%AA",
+    "trackTitle": "باد صبا",
+    "trackLengthSec": 520,
+    "verseStartSec": 280,
+    "verseEndSec": 400,
+    "comparisonNote": "بیت سعدی از دشتی به شوشتری همایون کوچ کرده است.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.498848+00:00",
+    "id": "CMP-003",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1910.json",
+    "stagedAt": "2026-12-29T15:44:32.498860+00:00",
+    "rejectReason": ""
+  },
+  {
+    "matchReelId": "AV-161",
+    "firstLine": "می‌سوزم از اشتیاقت در آتشم از فراقت",
+    "verseLines": [
+      "می‌سوزم از اشتیاقت در آتشم از فراقت",
+      "کانون من سینهٔ من سودای من آذر من"
+    ],
+    "poet": "صفای اصفهانی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "abuata"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "پیام نسیم",
+    "year": "1369",
+    "instrumentalists": "داریوش پیرنیاکان (تار)، جمشید عندلیبی (نی)، مرتضی اعیان (تنبک)",
+    "audioUrl": "https://archive.org/download/Mohammad_Reza_Shajarian_-_Payame_Nasim/10_Del_Bordy.mp3",
+    "listenUrl": "https://archive.org/details/Mohammad_Reza_Shajarian_-_Payame_Nasim",
+    "trackTitle": "تصنیف دل بردی",
+    "trackLengthSec": 230,
+    "verseStartSec": 70,
+    "verseEndSec": 220,
+    "comparisonNote": "سوز فراق صفای اصفهانی، این بار در ابوعطا.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.498918+00:00",
+    "id": "CMP-004",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1910.json",
+    "stagedAt": "2026-12-29T15:44:32.498927+00:00",
+    "rejectReason": ""
+  },
+  {
+    "matchReelId": "AV-118",
+    "firstLine": "چون لاله می مبین و قدح در میان کار",
+    "verseLines": [
+      "چون لاله می مبین و قدح در میان کار",
+      "این داغ بین که بر دل خونین نهاده‌ایم"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "afshari"
+    ],
+    "gushehs": [
+      "رهاب"
+    ],
+    "album": "برگ سبز ۲۱۶",
+    "year": "1346",
+    "instrumentalists": "رضا ورزنده (سنتور)",
+    "audioUrl": "https://archive.org/download/golhaye-shajarian-barge-sabz-216-khosousi/Golhaye%20Shajarian%20-%20Barge%20Sabz%20216%20-%20%40Khosousi.mp3",
+    "listenUrl": "https://khosousi.com/golhaye-shajarian-barge-sabz-216/",
+    "trackTitle": "برگ سبز ۲۱۶ — افشاری، رهاب",
+    "trackLengthSec": 1712,
+    "verseStartSec": 1260,
+    "verseEndSec": 1440,
+    "comparisonNote": "داغ دل حافظ، این بار در رهاب افشاری با سنتور رضا ورزنده.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.498982+00:00",
+    "id": "CMP-005",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1910.json",
+    "stagedAt": "2026-12-29T15:44:32.498990+00:00",
+    "rejectReason": ""
+  },
+  {
+    "matchReelId": "AV-174",
+    "firstLine": "ما ز یاران چشم یاری داشتیم",
+    "verseLines": [
+      "ما ز یاران چشم یاری داشتیم",
+      "خود غلط بود آنچه می‌پنداشتیم"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "shour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "ندای میخانه — اجرای خصوصی",
+    "year": "1361",
+    "instrumentalists": "پرویز مشکاتیان (سه‌تار)",
+    "audioUrl": "https://archive.org/download/nedaye-meykhaneh-shajarian-meshkatian-shour-61.9.11/Nedaye%20Meykhaneh%20-%20Shajarian%20%26%20Meshkatian%20-%20Shour-61.9.11.mp3",
+    "listenUrl": "https://khosousi.com/nedaye-meykhane-shajarian-meshkatian/",
+    "trackTitle": "ندای میخانه — شور، ۱۱ آذر ۱۳۶۱",
+    "trackLengthSec": 3590,
+    "verseStartSec": 1350,
+    "verseEndSec": 1650,
+    "comparisonNote": "چشم یاری حافظ، از همایون به شور آمده است.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.499689+00:00",
+    "id": "CMP-006",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1912.json",
+    "stagedAt": "2026-12-29T15:44:32.499705+00:00",
+    "rejectReason": ""
+  },
+  {
+    "matchReelId": "AV-173",
+    "firstLine": "دل بردی از من به یغما ای ترک غارت‌گر من",
+    "verseLines": [
+      "دل بردی از من به یغما ای ترک غارت‌گر من",
+      "دیدی چه آوردی ای دوست از دست دل بر سر من"
+    ],
+    "poet": "صفای اصفهانی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "shour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "ندای میخانه — اجرای خصوصی",
+    "year": "1361",
+    "instrumentalists": "پرویز مشکاتیان (سه‌تار)",
+    "audioUrl": "https://archive.org/download/nedaye-meykhaneh-shajarian-meshkatian-shour-61.9.11/Nedaye%20Meykhaneh%20-%20Shajarian%20%26%20Meshkatian%20-%20Shour-61.9.11.mp3",
+    "listenUrl": "https://khosousi.com/nedaye-meykhane-shajarian-meshkatian/",
+    "trackTitle": "ندای میخانه — شور، ۱۱ آذر ۱۳۶۱",
+    "trackLengthSec": 3590,
+    "verseStartSec": 2050,
+    "verseEndSec": 2350,
+    "comparisonNote": "دل بردی صفای اصفهانی، این بار در شور.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.499765+00:00",
+    "id": "CMP-007",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1912.json",
+    "stagedAt": "2026-12-29T15:44:32.499775+00:00",
+    "rejectReason": ""
+  },
+  {
+    "matchReelId": "AV-152",
+    "firstLine": "گذشت عمر و به دل عشوه می‌خریم هنوز",
+    "verseLines": [
+      "گذشت عمر و به دل عشوه می‌خریم هنوز",
+      "که هست در پی شام سیاه صبح سپید"
+    ],
+    "poet": "هوشنگ ابتهاج",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "dashti"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "راز دل",
+    "year": "1358",
+    "instrumentalists": "رحمت‌الله بدیعی (کمانچه) — گروه پایور",
+    "audioUrl": "https://dl2.mifamusic.ir/Music/1370/01/11/Mohammadreza%20Shajarian%20-%20Reze%20Del/05%20-%20Avaz%20Va%20Tar.mp3",
+    "listenUrl": "https://fa.wikipedia.org/wiki/%D8%B1%D8%A7%D8%B2_%D8%AF%D9%84",
+    "trackTitle": "آواز و تار",
+    "trackLengthSec": 556,
+    "verseStartSec": 60,
+    "verseEndSec": 360,
+    "comparisonNote": "صبح سپید ابتهاج، این بار در دشتی با تار هوشنگ ظریف.",
+    "audioVerified": false,
+    "addedAt": "2026-12-29T15:44:32.499830+00:00",
+    "id": "CMP-008",
+    "status": "pending",
+    "sourceFile": "compare_alt_20261229_1912.json",
+    "stagedAt": "2026-12-29T15:44:32.499841+00:00",
+    "rejectReason": ""
   }
 ]

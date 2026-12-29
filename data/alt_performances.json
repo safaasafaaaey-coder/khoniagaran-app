@@ -32,6 +32,42 @@
     "stagedAt": "2026-12-29T14:20:24.989106+00:00",
     "rejectReason": "",
     "updatedAt": "2026-12-29T14:49:02.452Z",
-    "approvedAt": "2026-12-29T15:00:54.527Z"
+    "approvedAt": "2026-12-29T15:00:54.527Z",
+    "altId": "ALT-001"
+  },
+  {
+    "matchReelId": "AV-078",
+    "firstLine": "مشنو ای دوست که غیر از تو مرا یاری هست",
+    "verseLines": [
+      "مشنو ای دوست که غیر از تو مرا یاری هست",
+      "یا شب و روز بجز فکر توام کاری هست"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "nava"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "آب حیات — اجرای خصوصی",
+    "year": "1363",
+    "instrumentalists": "پرویز مشکاتیان (سه‌تار)، جمشید محبی (تنبک)",
+    "audioUrl": "https://s3.castbox.fm/4d/0e/f4/21eb6146978efb60e6f8ca6bb9.mp3",
+    "listenUrl": "https://khosousi.com/ab-hayat-shajarian-meshkatian/",
+    "trackTitle": "آب حیات — نوا، ۴ مهر ۱۳۶۳",
+    "trackLengthSec": 3191,
+    "verseStartSec": 814.2,
+    "verseEndSec": 140,
+    "comparisonNote": "همین بیت سعدی، این بار در نوا و در خلوت سه‌تار مشکاتیان.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:44:32.498709+00:00",
+    "id": "ALT-002",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1910.json",
+    "stagedAt": "2026-12-29T15:44:32.498775+00:00",
+    "rejectReason": "",
+    "updatedAt": "2026-12-29T15:47:35.226Z",
+    "approvedAt": "2026-12-29T15:47:41.246Z"
   }
 ]
