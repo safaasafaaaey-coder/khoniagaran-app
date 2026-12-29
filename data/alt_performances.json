@@ -142,6 +142,43 @@
     "rejectReason": "",
     "timestampVerified": false,
     "updatedAt": "2026-12-29T16:22:32.385Z",
-    "approvedAt": "2026-12-29T16:22:40.314Z"
+    "approvedAt": "2026-12-29T16:22:40.314Z",
+    "altId": "ALT-004"
+  },
+  {
+    "matchReelId": "AV-068",
+    "firstLine": "مفلسانیم و هوای می و مطرب داریم",
+    "verseLines": [
+      "مفلسانیم و هوای می و مطرب داریم",
+      "آه اگر خرقهٔ پشمین به گرو نستانند"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "segah"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "شیرین‌دهنان — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "محمد موسوی (نی)، حبیب‌الله بدیعی (ویولن)",
+    "audioUrl": "https://sky.ifilo.net/filo/video/TVRRd015OHdOQzh3TkE9PQ==/TjFSdFRHNXRhdz09/fdvl-360.mp4",
+    "listenUrl": "https://mail.ifilo.net/v/7TmLnmk",
+    "trackTitle": "شیرین‌دهنان — سه‌گاه",
+    "trackLengthSec": 335,
+    "verseStartSec": 70.4,
+    "verseEndSec": 240,
+    "comparisonNote": "مفلسان حافظ، در سه‌گاه و بزم خصوصی.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:17.988684+00:00",
+    "id": "ALT-005",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1930.json",
+    "stagedAt": "2026-12-29T15:49:17.988702+00:00",
+    "rejectReason": "",
+    "timestampVerified": false,
+    "updatedAt": "2026-12-29T16:27:52.753Z",
+    "approvedAt": "2026-12-29T16:27:56.033Z"
   }
 ]

@@ -311,11 +311,12 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:49:17.988505+00:00",
     "id": "CMP-009",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1930.json",
     "stagedAt": "2026-12-29T15:49:17.988589+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "پیدا نکردم اون بیت را",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-29T16:27:27.116Z"
   },
   {
     "matchReelId": "AV-068",
@@ -339,17 +340,20 @@
     "listenUrl": "https://mail.ifilo.net/v/7TmLnmk",
     "trackTitle": "شیرین‌دهنان — سه‌گاه",
     "trackLengthSec": 335,
-    "verseStartSec": 60,
+    "verseStartSec": 70.4,
     "verseEndSec": 240,
     "comparisonNote": "مفلسان حافظ، در سه‌گاه و بزم خصوصی.",
     "audioVerified": false,
     "addedAt": "2026-12-29T15:49:17.988684+00:00",
     "id": "CMP-010",
-    "status": "pending",
+    "status": "approved",
     "sourceFile": "compare_alt_20261229_1930.json",
     "stagedAt": "2026-12-29T15:49:17.988702+00:00",
     "rejectReason": "",
-    "timestampVerified": false
+    "timestampVerified": false,
+    "updatedAt": "2026-12-29T16:27:52.753Z",
+    "approvedAt": "2026-12-29T16:27:56.033Z",
+    "altId": "ALT-005"
   },
   {
     "matchReelId": "AV-062",
