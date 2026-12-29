@@ -152,6 +152,7 @@
     contextName: 'گنجینهٔ خنیاگران',
     queue: [],
     isPlaying: false,
+    wantPlay: false,
     shuffle: false,
     repeat: false,
     pendingSeek: null,
@@ -1356,8 +1357,16 @@
 
       const switchToPeer = (targetId) => {
         const target = state.byId.get(targetId);
-        if (!target || target.id === reel.id) return;
+        if (!target) return;
         haptic('medium');
+        if (target.id === reel.id) {
+          if (target.audioUrl) {
+            state.wantPlay = true;
+            if (target.verseStartSec != null) seekTo(target.verseStartSec);
+            audio.play().catch(() => {});
+          }
+          return;
+        }
         const frame = $('npArtFrame');
         frame.classList.remove('is-switching');
         void frame.offsetWidth;
@@ -1435,16 +1444,23 @@
         $('npJumpVerseBtn').classList.add('hidden');
       }
 
+      state.wantPlay = !!autoPlay;
+      const targetStart = jumpToVerse && reel.verseStartSec != null ? reel.verseStartSec : null;
+
       if (!same || audio.src !== reel.audioUrl) {
+        state.pendingSeek = targetStart;
         audio.src = reel.audioUrl;
-        $('npStatusTxt').textContent = autoPlay ? 'در حال بارگذاری…' : '';
-        updateSeekUI(0, reel.trackLengthSec || 0);
-        state.pendingSeek = jumpToVerse && reel.verseStartSec != null ? reel.verseStartSec : null;
+        audio.load();
+        $('npStatusTxt').textContent = autoPlay ? (targetStart != null ? 'در حال پرش به شروع بیت…' : 'در حال بارگذاری…') : '';
+        updateSeekUI(targetStart || 0, reel.trackLengthSec || 0);
         if (autoPlay) {
-          audio.play().catch(() => { $('npStatusTxt').textContent = 'دکمهٔ پخش را بزن'; });
+          audio.play().catch(() => {
+            if (audio.readyState === 0) return; // Will resume cleanly on loadedmetadata/seeked/canplay!
+            $('npStatusTxt').textContent = 'برای پخش، دکمهٔ ▶ را بزنید';
+          });
         }
-      } else if (jumpToVerse && reel.verseStartSec != null) {
-        seekTo(reel.verseStartSec);
+      } else if (targetStart != null) {
+        seekTo(targetStart);
         if (autoPlay) audio.play().catch(() => {});
       } else if (autoPlay && audio.paused) {
         audio.play().catch(() => {});
@@ -1668,14 +1684,36 @@
   }
 
   function bindAudio() {
-    audio.addEventListener('loadedmetadata', () => {
-      $('npStatusTxt').textContent = '';
-      if (state.pendingSeek != null) {
-        audio.currentTime = Math.min(state.pendingSeek, Math.max(0, audio.duration - 1));
-        state.pendingSeek = null;
+    const resumeIfWanted = () => {
+      if (state.wantPlay && audio.paused && state.pendingSeek == null) {
+        audio.play().catch(() => {
+          $('npStatusTxt').textContent = 'برای پخش، دکمهٔ ▶ را بزنید';
+        });
       }
-      updateSeekUI(audio.currentTime, audio.duration);
+    };
+    audio.addEventListener('loadedmetadata', () => {
+      if (state.pendingSeek != null) {
+        const target = Math.min(state.pendingSeek, Math.max(0, audio.duration - 1));
+        state.pendingSeek = null;
+        audio.currentTime = target;
+        updateSeekUI(target, audio.duration);
+        if (state.wantPlay) {
+          audio.play().catch(() => {});
+        }
+      } else {
+        $('npStatusTxt').textContent = '';
+        updateSeekUI(audio.currentTime, audio.duration);
+        resumeIfWanted();
+      }
     });
+    audio.addEventListener('seeked', () => {
+      if (state.wantPlay && audio.paused) {
+        audio.play().catch(() => {
+          $('npStatusTxt').textContent = 'برای پخش، دکمهٔ ▶ را بزنید';
+        });
+      }
+    });
+    audio.addEventListener('canplay', resumeIfWanted);
     audio.addEventListener('play', () => {
       if (state.playingReel) updateMediaSession(state.playingReel);
     });
@@ -1705,6 +1743,7 @@
     audio.addEventListener('ended', () => {
       clearResumeProgress();
       if (state.sleepMode === 'track') {
+        state.wantPlay = false;
         cancelSleepTimer(false);
         setPlayVisuals(false);
         showToast('🌙 تایمر خواب • پخش در پایان اثر متوقف شد');
@@ -1721,8 +1760,13 @@
 
     const togglePlay = () => {
       haptic('light');
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
+      if (audio.paused) {
+        state.wantPlay = true;
+        audio.play().catch(() => {});
+      } else {
+        state.wantPlay = false;
+        audio.pause();
+      }
     };
     $('npPlayBtn').addEventListener('click', togglePlay);
     $('miniBarPlay').addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
@@ -1942,8 +1986,8 @@
     function bindMediaSessionActions() {
       if (!('mediaSession' in navigator)) return;
       const safeSet = (act, fn) => { try { navigator.mediaSession.setActionHandler(act, fn); } catch (_) {} };
-      safeSet('play', () => audio.play().catch(() => {}));
-      safeSet('pause', () => audio.pause());
+      safeSet('play', () => { state.wantPlay = true; audio.play().catch(() => {}); });
+      safeSet('pause', () => { state.wantPlay = false; audio.pause(); });
       safeSet('previoustrack', () => stepQueue(-1));
       safeSet('nexttrack', () => stepQueue(1));
       safeSet('seekbackward', (d) => seekBy(-(d && d.seekOffset ? d.seekOffset : 10)));
@@ -2090,6 +2134,7 @@
           audio.volume = Math.max(0, startVol * (1 - step / steps));
           if (step >= steps) {
             clearInterval(fadeInt);
+            state.wantPlay = false;
             audio.pause();
             audio.volume = 1;
             cancelSleepTimer(false);
@@ -2537,14 +2582,14 @@
     if (clean.startsWith('cmp_') || clean.startsWith('compare_')) {
       const gid = clean.startsWith('compare_') ? 'cmp_' + clean.slice(8).replace(/-/g, '') : clean;
       const g = state.compareMap.get(gid) || state.compareGroups.find((x) => x.id.toLowerCase() === gid.toLowerCase());
-      if (g) return openCompareGroup(g, null, false);
+      if (g) return openCompareGroup(g, null, true);
     }
     if (clean.startsWith('mode_')) {
       const m = state.radifMap.get(clean.slice(5));
       if (m) return openModeCollection(m);
     }
     const r = state.byId.get(clean.toUpperCase()) || state.byId.get(clean);
-    if (r) playTrack(r, state.reels, 'لینک مستقیم', false, true, true);
+    if (r) playTrack(r, state.reels, 'لینک مستقیم', true, true, true);
   }
 
   // ==================== BOOT ====================
