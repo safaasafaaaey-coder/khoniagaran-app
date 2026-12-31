@@ -1231,17 +1231,19 @@
     "listenUrl": "https://www.aparat.com/v/m190xc1",
     "trackTitle": "خرمن عمر — حجاز ابوعطا، ۲۳ اردیبهشت ۱۳۶۳",
     "trackLengthSec": 2641,
-    "verseStartSec": 1818.0,
-    "verseEndSec": 1858.0,
+    "verseStartSec": 1818,
+    "verseEndSec": 1858,
     "comparisonNote": "مباش در پی آزار حافظ در حجاز ابوعطا با نی حسن کسایی و تار جلیل شهناز.",
     "audioVerified": true,
     "timestampVerified": true,
     "earVerified": true,
-    "status": "pending",
+    "status": "approved",
     "sourceFile": "aparat_ep25_kharman.json",
     "addedAt": "2026-12-31T14:46:41.193419+00:00",
     "stagedAt": "2026-12-31T14:46:41.193419+00:00",
     "updatedAt": "2026-12-31T14:46:41.193419+00:00",
-    "rejectReason": ""
+    "rejectReason": "",
+    "approvedAt": "2026-12-31T15:09:04.486Z",
+    "altId": "ALT-022"
   }
 ]

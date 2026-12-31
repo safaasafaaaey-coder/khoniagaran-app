@@ -750,5 +750,45 @@
     "updatedAt": "2026-12-31T13:00:35.187908+00:00",
     "approvedAt": "2026-12-31T14:42:56.681Z",
     "altId": "ALT-021"
+  },
+  {
+    "id": "ALT-022",
+    "matchReelId": "AV-176",
+    "standaloneGroup": false,
+    "aparatEpisode": "R1-25",
+    "firstLine": "مباش در پی آزار و هر چه خواهی کن",
+    "verseLines": [
+      "مباش در پی آزار و هر چه خواهی کن",
+      "که در شریعت ما غیر از این گناهی نیست"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "abuata"
+    ],
+    "gushehs": [
+      "حجاز"
+    ],
+    "album": "خرمن عمر — اجرای خصوصی",
+    "year": "1363",
+    "instrumentalists": "حسن کسایی (نی)، جلیل شهناز (تار)، ناصر فرهنگ‌فر (تنبک)",
+    "audioUrl": "https://archive.org/download/KharmaneOmrShajarianKasayiShahnazFarhangfar/Kharmane%20Omr%20-%20Shajarian%2C%20Kasayi%2C%20Shahnaz%20%26%20Farhangfar.MP3",
+    "listenUrl": "https://www.aparat.com/v/m190xc1",
+    "trackTitle": "خرمن عمر — حجاز ابوعطا، ۲۳ اردیبهشت ۱۳۶۳",
+    "trackLengthSec": 2641,
+    "verseStartSec": 1818,
+    "verseEndSec": 1858,
+    "comparisonNote": "مباش در پی آزار حافظ در حجاز ابوعطا با نی حسن کسایی و تار جلیل شهناز.",
+    "audioVerified": true,
+    "timestampVerified": true,
+    "earVerified": true,
+    "status": "approved",
+    "sourceFile": "aparat_ep25_kharman.json",
+    "addedAt": "2026-12-31T14:46:41.193419+00:00",
+    "stagedAt": "2026-12-31T14:46:41.193419+00:00",
+    "updatedAt": "2026-12-31T14:46:41.193419+00:00",
+    "rejectReason": "",
+    "approvedAt": "2026-12-31T15:09:04.486Z",
+    "altId": "ALT-022"
   }
 ]
