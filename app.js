@@ -1426,7 +1426,7 @@
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, '_blank');
     };
-    $('npChannelBtn').textContent = reel.isAltOnly ? '🎬 ریلز این بیت' : '🎬 ریلز در کانال';
+    $('npChannelBtn').textContent = pairedMsgId ? (reel.isAltOnly ? '🎬 ریلز این بیت' : '🎬 ریلز در کانال') : '📢 کانال خنیاگران';
     $('npChannelBtn').onclick = openCh;
     $('npChannelBtnAlt').onclick = openCh;
     $('npShareBtn').onclick = () => openShareSheet(reel);

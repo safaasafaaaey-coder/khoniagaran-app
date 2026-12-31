@@ -180,7 +180,7 @@
     "timestampVerified": false,
     "updatedAt": "2026-12-31T12:24:13.899Z",
     "approvedAt": "2026-12-31T12:24:19.490Z",
-    "altId": "ALT-005"
+    "altId": "ALT-007"
   },
   {
     "matchReelId": "AV-234",
@@ -218,5 +218,537 @@
     "updatedAt": "2026-12-31T12:30:18.562Z",
     "approvedAt": "2026-12-31T12:30:23.098Z",
     "altId": "ALT-006"
+  },
+  {
+    "matchReelId": "AV-241",
+    "firstLine": "سری که بر سر گردون به فخر می‌سودم",
+    "verseLines": [
+      "سری که بر سر گردون به فخر می‌سودم",
+      "به راستان که نهادم بر آستان فراق"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "shour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "درخت دوستی — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "پرویز مشکاتیان (سنتور)، محمد موسوی (نی)",
+    "audioUrl": "https://archive.org/download/derakhte-dousti-shajarian-meshkatian-mousavi/Derakht-e%20Dousti%20-%20Shajarian%2C%20Meshkatian%20%26%20Mousavi.mp3",
+    "listenUrl": "https://khosousi.com/derakhte-dousti-shajarian-meshkatian-mousavi/",
+    "trackTitle": "درخت دوستی — شور",
+    "trackLengthSec": 2695,
+    "verseStartSec": 706,
+    "verseEndSec": 752,
+    "comparisonNote": "آستان فراق حافظ، در شور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:32.984830+00:00",
+    "id": "ALT-008",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1932.json",
+    "stagedAt": "2026-12-29T15:49:32.984867+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:29:26.764Z",
+    "altId": "ALT-008"
+  },
+  {
+    "matchReelId": "AV-050",
+    "firstLine": "غلام نرگس مست تو تاجدارانند",
+    "verseLines": [
+      "غلام نرگس مست تو تاجدارانند",
+      "خراب بادهٔ لعل تو هوشیارانند"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "mahour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "ساز و آواز ماهور — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "عثمان محمدپرست",
+    "audioUrl": "https://archive.org/download/sazoavazmahourshajarianmohammadparast/Saz%20o%20Avaz%20Mahour%20-%20Shajarian%20%26%20Mohammadparast%28Khosousi.Com%29.mp4",
+    "listenUrl": "https://khosousi.com/saz-avaz-mahour-shajarian-mohammadparast/",
+    "trackTitle": "ساز و آواز ماهور",
+    "trackLengthSec": 938,
+    "verseStartSec": 302,
+    "verseEndSec": 332,
+    "comparisonNote": "نرگس مست حافظ، در ماهور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:32.985001+00:00",
+    "id": "ALT-009",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1932.json",
+    "stagedAt": "2026-12-29T15:49:32.985037+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:30:11.300Z",
+    "altId": "ALT-009"
+  },
+  {
+    "matchReelId": "AV-240",
+    "firstLine": "بلبلی برگ گلی خوش‌رنگ در منقار داشت",
+    "verseLines": [
+      "بلبلی برگ گلی خوش‌رنگ در منقار داشت",
+      "و اندر آن برگ و نوا خوش ناله‌های زار داشت"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "abuata"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "خرمن عمر — اجرای خصوصی",
+    "year": "1363",
+    "instrumentalists": "جلیل شهناز (تار)، حسن کسایی (نی)، ناصر فرهنگ‌فر (تنبک)",
+    "audioUrl": "https://archive.org/download/KharmaneOmrShajarianKasayiShahnazFarhangfar/Kharmane%20Omr%20-%20Shajarian%2C%20Kasayi%2C%20Shahnaz%20%26%20Farhangfar.MP3",
+    "listenUrl": "https://khosousi.com/kharamane-omr-shajarian-kasaee-shahnaz-farhangfar/",
+    "trackTitle": "خرمن عمر — ابوعطا، ۲۳ اردیبهشت ۱۳۶۳",
+    "trackLengthSec": 2641,
+    "verseStartSec": 2093,
+    "verseEndSec": 2128,
+    "comparisonNote": "بلبل و برگ گل حافظ، این بار در ابوعطا.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:32.985136+00:00",
+    "id": "ALT-010",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1932.json",
+    "stagedAt": "2026-12-29T15:49:32.985170+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:30:51.331Z",
+    "altId": "ALT-010"
+  },
+  {
+    "matchReelId": "AV-035",
+    "firstLine": "تشنهٔ بادیه را هم به زلالی دریاب",
+    "verseLines": [
+      "تشنهٔ بادیه را هم به زلالی دریاب",
+      "به امیدی که در این ره به خدا می‌داری"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "abuata"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "سرگشته — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "مجید درخشانی (تار)",
+    "audioUrl": "https://archive.org/download/shajarian-derakhshani-sargashte/Shajarian%20%26%20Derakhshani%20-%20Sargashte.mp3",
+    "listenUrl": "https://khosousi.com/sargashteh-mohammadreza-shajarian-majid-derakhshani/",
+    "trackTitle": "سرگشته — ابوعطا",
+    "trackLengthSec": 1270,
+    "verseStartSec": 341.7,
+    "verseEndSec": 369,
+    "comparisonNote": "تشنهٔ بادیهٔ حافظ، در ابوعطا.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:18.003444+00:00",
+    "id": "ALT-011",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1941.json",
+    "stagedAt": "2026-12-29T15:50:18.003470+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T14:32:10.318Z",
+    "approvedAt": "2026-12-31T14:32:11.801Z",
+    "altId": "ALT-011"
+  },
+  {
+    "matchReelId": "AV-217",
+    "firstLine": "رو سر بنه به بالین تنها مرا رها کن",
+    "verseLines": [
+      "رو سر بنه به بالین تنها مرا رها کن",
+      "ترک من خراب شبگرد مبتلا کن"
+    ],
+    "poet": "مولانا",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "mahour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "قاصدک — کنسرت پاریس",
+    "year": "1372",
+    "instrumentalists": "پرویز مشکاتیان (سنتور)، همایون شجریان (تنبک)",
+    "audioUrl": "https://archive.org/download/ghasedak-shajarian-meshkatian/06.%20Saz%20o%20Avaz%20Mahour%20%28Molana%29.mp3",
+    "listenUrl": "https://archive.org/details/ghasedak-shajarian-meshkatian",
+    "trackTitle": "ساز و آواز ماهور — مولانا",
+    "trackLengthSec": 309,
+    "verseStartSec": 0,
+    "verseEndSec": 33,
+    "comparisonNote": "رو سر بنه مولانا، این بار در ماهور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:18.006018+00:00",
+    "id": "ALT-013",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1943.json",
+    "stagedAt": "2026-12-29T15:50:18.006045+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "earVerified": true,
+    "approvedAt": "2026-12-31T14:34:08.883Z",
+    "altId": "ALT-013"
+  },
+  {
+    "matchReelId": "AV-206",
+    "firstLine": "گرچه دانم که به جایی نبرد راه غریب",
+    "verseLines": [
+      "گرچه دانم که به جایی نبرد راه غریب",
+      "من به بوی سر آن زلف پریشان بروم"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "dashti"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "سرو آزاد — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "محمد موسوی (نی)، پرویز مشکاتیان (سه‌تار)",
+    "audioUrl": "https://archive.org/download/sarve-azad-shajarian-meshkatian-mousavi/Sarve%20Azad%20-%20Shajarian%2C%20Meshkatian%20%26%20Mousavi.mp3",
+    "listenUrl": "https://khosousi.com/sarve-azad-shajarian-mousavi-meshkatian/",
+    "trackTitle": "سرو آزاد — دشتی",
+    "trackLengthSec": 3742,
+    "verseStartSec": 1714,
+    "verseEndSec": 1740,
+    "comparisonNote": "راه غریب حافظ، در دشتی.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.031971+00:00",
+    "id": "ALT-012",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1950.json",
+    "stagedAt": "2026-12-29T15:50:48.032199+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:33:28.452Z",
+    "altId": "ALT-012"
+  },
+  {
+    "matchReelId": "AV-202",
+    "firstLine": "نماز شام غریبان چو گریه آغازم",
+    "verseLines": [
+      "نماز شام غریبان چو گریه آغازم",
+      "به مویه‌های غریبانه قصه پردازم"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "afshari"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "کوی میکده — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "مجید درخشانی (تار)، جمشید عندلیبی (نی)",
+    "audioUrl": "https://archive.org/download/kouye-meykadeh-shajarian-derakhshani-andalibi-afshari/Kouye%20Meykadeh%20-%20Shajarian%2C%20Derakhshani%20%26%20Andalibi%20-%20Afshari.mp3",
+    "listenUrl": "https://khosousi.com/kouye-meykade-shajarian-derakhshani-andalibi/",
+    "trackTitle": "کوی میکده — افشاری",
+    "trackLengthSec": 2154,
+    "verseStartSec": 826,
+    "verseEndSec": 888,
+    "comparisonNote": "نماز شام غریبان حافظ، در افشاری.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.032354+00:00",
+    "id": "ALT-014",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1950.json",
+    "stagedAt": "2026-12-29T15:50:48.032424+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T14:34:47.154Z",
+    "approvedAt": "2026-12-31T14:34:58.914Z",
+    "altId": "ALT-014"
+  },
+  {
+    "matchReelId": "AV-221",
+    "firstLine": "من چشم از او چگونه توانم نگاه داشت",
+    "verseLines": [
+      "من چشم از او چگونه توانم نگاه داشت",
+      "کاوّل نظر به دیدن او دیده‌ور شدم"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "chahargah"
+    ],
+    "gushehs": [
+      "مخالف"
+    ],
+    "album": "گل‌های تازه ۵۳ — در باغ سعدی",
+    "year": "",
+    "instrumentalists": "جواد معروفی (پیانو)",
+    "audioUrl": "https://archive.org/download/golhaye-shajarian-golhaye-tazeh-53/Golhaye%20Shajarian%20-%20Golhaye%20Tazeh%2053.mp3",
+    "listenUrl": "https://khosousi.com/golhaye-shajarian-golhaye-tazeh-53/",
+    "trackTitle": "گل‌های تازه ۵۳ — مخالف چهارگاه",
+    "trackLengthSec": 1467,
+    "verseStartSec": 1049,
+    "verseEndSec": 1100,
+    "comparisonNote": "من چشم از او سعدی، در مخالف چهارگاه.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.032515+00:00",
+    "id": "ALT-015",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1950.json",
+    "stagedAt": "2026-12-29T15:50:48.032549+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "earVerified": true,
+    "approvedAt": "2026-12-31T14:36:06.802Z",
+    "altId": "ALT-015"
+  },
+  {
+    "matchReelId": "AV-007",
+    "firstLine": "ملامت من مسکین کسی کند که نداند",
+    "verseLines": [
+      "ملامت من مسکین کسی کند که نداند",
+      "که عشق تا به چه حد است و حسن تا به چه غایت"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "mahour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "یک شاخه گل ۴۳۹",
+    "year": "",
+    "instrumentalists": "احمد عبادی (سه‌تار)",
+    "audioUrl": "https://archive.org/download/golhaye-shajarian-yek-shakhe-gol-439/Golhaye%20Shajarian%20-%20Yek%20Shakhe%20Gol%20439.mp3",
+    "listenUrl": "https://khosousi.com/golhaye-shajarian-yek-shakhe-gol-439/",
+    "trackTitle": "یک شاخه گل ۴۳۹ — ماهور",
+    "trackLengthSec": 1674,
+    "verseStartSec": 776,
+    "verseEndSec": 837,
+    "comparisonNote": "ملامت مسکین سعدی، در ماهور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.034173+00:00",
+    "id": "ALT-016",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1951.json",
+    "stagedAt": "2026-12-29T15:50:48.034252+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:37:27.715Z",
+    "altId": "ALT-016"
+  },
+  {
+    "matchReelId": "AV-099",
+    "firstLine": "بیا که نوبت صلح است و دوستی و عنایت",
+    "verseLines": [
+      "بیا که نوبت صلح است و دوستی و عنایت",
+      "به شرط آن که نگویی ز روی من خجالت"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "mahour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "یک شاخه گل ۴۳۹",
+    "year": "",
+    "instrumentalists": "احمد عبادی (سه‌تار)",
+    "audioUrl": "https://archive.org/download/golhaye-shajarian-yek-shakhe-gol-439/Golhaye%20Shajarian%20-%20Yek%20Shakhe%20Gol%20439.mp3",
+    "listenUrl": "https://khosousi.com/golhaye-shajarian-yek-shakhe-gol-439/",
+    "trackTitle": "یک شاخه گل ۴۳۹ — ماهور",
+    "trackLengthSec": 1674,
+    "verseStartSec": 703,
+    "verseEndSec": 747,
+    "comparisonNote": "نوبت صلح سعدی، این بار در ماهور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.034350+00:00",
+    "id": "ALT-017",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1951.json",
+    "stagedAt": "2026-12-29T15:50:48.034407+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "earVerified": true,
+    "approvedAt": "2026-12-31T14:39:35.778Z",
+    "altId": "ALT-017"
+  },
+  {
+    "matchReelId": "AV-203",
+    "firstLine": "تا معطر کنم از لطف نسیم تو مشام",
+    "verseLines": [
+      "تا معطر کنم از لطف نسیم تو مشام",
+      "شمه‌ای از نفحات نفس یار بیار"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "chahargah"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "اسیران قفس — اجرای خصوصی",
+    "year": "",
+    "instrumentalists": "حسن کسایی (نی)، پرویز مشکاتیان (سنتور)",
+    "audioUrl": "https://archive.org/download/asirane-ghafas-shajarian-kasaei-meshkatian-chahargah/Asirane%20Ghafas%20-%20Shajarian%2C%20Kasaei%20%26%20Meshkatian%20-%20Chahargah.mp3",
+    "listenUrl": "https://khosousi.com/asirane-ghafas-kasaee-shajarian-meshkatian/",
+    "trackTitle": "اسیران قفس — چهارگاه",
+    "trackLengthSec": 1586,
+    "verseStartSec": 718,
+    "verseEndSec": 769,
+    "comparisonNote": "نسیم یار حافظ، در چهارگاه.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.035462+00:00",
+    "id": "ALT-018",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1952.json",
+    "stagedAt": "2026-12-29T15:50:48.035514+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:40:35.980Z",
+    "altId": "ALT-018"
+  },
+  {
+    "matchReelId": "AV-199",
+    "firstLine": "قیامتم که به دیوان حشر پیش آرند",
+    "verseLines": [
+      "قیامتم که به دیوان حشر پیش آرند",
+      "میان آن همه تشویش در تو می‌نگرم"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "abuata"
+    ],
+    "gushehs": [
+      "رامکلی"
+    ],
+    "album": "ردیف ابوعطا",
+    "year": "",
+    "instrumentalists": "نامشخص",
+    "audioUrl": "https://archive.org/download/radif-by-mohammadreza-shajarian_202302/01.%20Abouata.mp3",
+    "listenUrl": "http://listenmode.ir/khosousi-2/mohammadreza-shajarian-radif-abouata",
+    "trackTitle": "ردیف ابوعطا — رامکلی",
+    "trackLengthSec": 1792,
+    "verseStartSec": 602,
+    "verseEndSec": 653,
+    "comparisonNote": "قیامت سعدی، در رامکلی ابوعطا.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:50:48.035574+00:00",
+    "id": "ALT-019",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1952.json",
+    "stagedAt": "2026-12-29T15:50:48.035608+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:41:22.228Z",
+    "altId": "ALT-019"
+  },
+  {
+    "matchReelId": "AV-076",
+    "firstLine": "چرا ز کوی خرابات روی برتابم",
+    "verseLines": [
+      "چرا ز کوی خرابات روی برتابم",
+      "کزین بهم به جهان هیچ رسم و راهی نیست"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "segah"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "کنسرت نمایشگاه بین‌المللی تهران — گروه آوا",
+    "year": "1374",
+    "instrumentalists": "جواد بطحایی (سنتور)، محمد فیروزی (عود و سه‌تار)، داریوش پیرنیاکان (تار)، جمشید عندلیبی (نی)، سعید فرج‌پوری (کمانچه)، همایون شجریان (تنبک)، فرزاد عندلیبی (دف)",
+    "audioUrl": "https://archive.org/download/concert-namayeshgahe-tehran-mohammadreza-shajarian-ava-ensemble.part1/Concert%20Namayeshgahe%20Tehran%20-%20Mohammadreza%20Shajarian%20%26%20Ava%20Ensemble.part1%28Khosousi.Com%29.mp4",
+    "listenUrl": "https://khosousi.com/mohammadreza-shajarian-ava-ensemble-namayeshgah-beynolmelali/",
+    "trackTitle": "کنسرت نمایشگاه بین‌المللی تهران، بخش اول",
+    "trackLengthSec": 4086,
+    "verseStartSec": 1470,
+    "verseEndSec": 1519,
+    "comparisonNote": "کوی خرابات حافظ، این بار در سه‌گاه و با گروه آوا.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T16:10:24.845153+00:00",
+    "id": "ALT-020",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1921.json",
+    "stagedAt": "2026-12-29T16:10:24.845195+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "earVerified": true,
+    "approvedAt": "2026-12-31T14:42:05.889Z",
+    "altId": "ALT-020"
+  },
+  {
+    "matchReelId": "AV-176",
+    "firstLine": "مباش در پی آزار و هر چه خواهی کن",
+    "verseLines": [
+      "مباش در پی آزار و هر چه خواهی کن",
+      "که در شریعت ما غیر از این گناهی نیست"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "segah"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "کنسرت نمایشگاه بین‌المللی تهران — گروه آوا",
+    "year": "1374",
+    "instrumentalists": "جواد بطحایی (سنتور)، محمد فیروزی (عود و سه‌تار)، داریوش پیرنیاکان (تار)، جمشید عندلیبی (نی)، سعید فرج‌پوری (کمانچه)، همایون شجریان (تنبک)، فرزاد عندلیبی (دف)",
+    "audioUrl": "https://archive.org/download/concert-namayeshgahe-tehran-mohammadreza-shajarian-ava-ensemble.part1/Concert%20Namayeshgahe%20Tehran%20-%20Mohammadreza%20Shajarian%20%26%20Ava%20Ensemble.part1%28Khosousi.Com%29.mp4",
+    "listenUrl": "https://khosousi.com/mohammadreza-shajarian-ava-ensemble-namayeshgah-beynolmelali/",
+    "trackTitle": "کنسرت نمایشگاه بین‌المللی تهران، بخش اول",
+    "trackLengthSec": 4086,
+    "verseStartSec": 1578,
+    "verseEndSec": 1631,
+    "comparisonNote": "همان سه‌گاه، در اجرایی دیگر و با گروه آوا.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T16:10:24.847041+00:00",
+    "id": "ALT-021",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1922.json",
+    "stagedAt": "2026-12-29T16:10:24.847110+00:00",
+    "rejectReason": "",
+    "timestampVerified": true,
+    "earVerified": true,
+    "updatedAt": "2026-12-31T13:00:35.187908+00:00",
+    "approvedAt": "2026-12-31T14:42:56.681Z",
+    "altId": "ALT-021"
   }
 ]
