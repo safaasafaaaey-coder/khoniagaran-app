@@ -172,7 +172,7 @@
     "comparisonNote": "دوست داشتن سعدی، این بار در ماهور.",
     "audioVerified": true,
     "addedAt": "2026-12-29T15:49:17.988765+00:00",
-    "id": "ALT-005",
+    "id": "ALT-007",
     "status": "approved",
     "sourceFile": "compare_alt_20261229_1930.json",
     "stagedAt": "2026-12-29T15:49:17.988780+00:00",
@@ -216,6 +216,7 @@
     "rejectReason": "",
     "timestampVerified": false,
     "updatedAt": "2026-12-31T12:30:18.562Z",
-    "approvedAt": "2026-12-31T12:30:23.098Z"
+    "approvedAt": "2026-12-31T12:30:23.098Z",
+    "altId": "ALT-006"
   }
 ]
