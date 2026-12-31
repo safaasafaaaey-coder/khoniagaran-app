@@ -162,7 +162,7 @@
     "trackTitle": "برگ سبز ۲۱۶ — افشاری، رهاب",
     "trackLengthSec": 1712,
     "verseStartSec": 1445,
-    "verseEndSec": 1505.0,
+    "verseEndSec": 1505,
     "comparisonNote": "داغ دل حافظ، این بار در رهاب افشاری با سنتور رضا ورزنده.",
     "audioVerified": false,
     "addedAt": "2026-12-29T15:44:32.498982+00:00",
@@ -284,7 +284,7 @@
     "altId": "ALT-004"
   },
   {
-    "matchReelId": "AV-070",
+    "matchReelId": "AV-238",
     "firstLine": "پیراهنی که آید از او بوی یوسفم",
     "verseLines": [
       "پیراهنی که آید از او بوی یوسفم",
@@ -319,7 +319,7 @@
     "rejectedAt": "2026-12-29T16:27:27.116Z"
   },
   {
-    "matchReelId": "AV-068",
+    "matchReelId": "AV-237",
     "firstLine": "مفلسانیم و هوای می و مطرب داریم",
     "verseLines": [
       "مفلسانیم و هوای می و مطرب داریم",
@@ -356,7 +356,7 @@
     "altId": "ALT-005"
   },
   {
-    "matchReelId": "AV-062",
+    "matchReelId": "AV-235",
     "firstLine": "چنانت دوست می‌دارم که گر روزی فراق افتد",
     "verseLines": [
       "چنانت دوست می‌دارم که گر روزی فراق افتد",
@@ -377,20 +377,23 @@
     "listenUrl": "https://khosousi.com/morghe-sokhandan-shajarian-badiee/",
     "trackTitle": "مرغ سخندان — ماهور، ۸ شهریور ۱۳۶۵",
     "trackLengthSec": 2206,
-    "verseStartSec": 300,
+    "verseStartSec": 500,
     "verseEndSec": 600,
     "comparisonNote": "دوست داشتن سعدی، این بار در ماهور.",
-    "audioVerified": false,
+    "audioVerified": true,
     "addedAt": "2026-12-29T15:49:17.988765+00:00",
     "id": "CMP-011",
-    "status": "pending",
+    "status": "approved",
     "sourceFile": "compare_alt_20261229_1930.json",
     "stagedAt": "2026-12-29T15:49:17.988780+00:00",
     "rejectReason": "",
-    "timestampVerified": false
+    "timestampVerified": false,
+    "updatedAt": "2026-12-31T12:24:13.899Z",
+    "approvedAt": "2026-12-31T12:24:19.490Z",
+    "altId": "ALT-005"
   },
   {
-    "matchReelId": "AV-061",
+    "matchReelId": "AV-234",
     "firstLine": "روز هجران و شب فرقت یار آخر شد",
     "verseLines": [
       "روز هجران و شب فرقت یار آخر شد",
@@ -411,20 +414,23 @@
     "listenUrl": "https://khosousi.com/rouze-hejran-shajarian-zolfonoun/",
     "trackTitle": "روز هجران — بیات ترک، ۱۱ اسفند ۱۳۵۷",
     "trackLengthSec": 1345,
-    "verseStartSec": 60,
+    "verseStartSec": 349.2,
     "verseEndSec": 360,
     "comparisonNote": "پایان هجران حافظ، در بیات ترک.",
-    "audioVerified": false,
+    "audioVerified": true,
     "addedAt": "2026-12-29T15:49:32.983774+00:00",
     "id": "CMP-012",
-    "status": "pending",
+    "status": "approved",
     "sourceFile": "compare_alt_20261229_1931.json",
     "stagedAt": "2026-12-29T15:49:32.983852+00:00",
     "rejectReason": "",
-    "timestampVerified": false
+    "timestampVerified": false,
+    "updatedAt": "2026-12-31T12:30:18.562Z",
+    "approvedAt": "2026-12-31T12:30:23.098Z",
+    "altId": "ALT-006"
   },
   {
-    "matchReelId": "AV-060",
+    "matchReelId": "AV-230",
     "firstLine": "شیوهٔ چشمت فریب جنگ داشت",
     "verseLines": [
       "شیوهٔ چشمت فریب جنگ داشت",
@@ -451,14 +457,15 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:49:32.983927+00:00",
     "id": "CMP-013",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1931.json",
     "stagedAt": "2026-12-29T15:49:32.983946+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "اجرای اصلی (AV-230) تصنیف چشم یاری است — طبق قانون، مقایسه فقط آواز با آواز باشد",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
-    "matchReelId": "AV-051",
+    "matchReelId": "AV-241",
     "firstLine": "سری که بر سر گردون به فخر می‌سودم",
     "verseLines": [
       "سری که بر سر گردون به فخر می‌سودم",
@@ -526,7 +533,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-049",
+    "matchReelId": "AV-240",
     "firstLine": "بلبلی برگ گلی خوش‌رنگ در منقار داشت",
     "verseLines": [
       "بلبلی برگ گلی خوش‌رنگ در منقار داشت",
@@ -587,14 +594,15 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:50:03.017789+00:00",
     "id": "CMP-020",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1940.json",
     "stagedAt": "2026-12-29T15:50:03.017811+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "تکراری — دقیقاً همان اجرای بزم خصوصی دل‌سوخته (AV-038) است",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
-    "matchReelId": "AV-036",
+    "matchReelId": "AV-231",
     "firstLine": "کی شعر تر انگیزد خاطر که حزین باشد",
     "verseLines": [
       "کی شعر تر انگیزد خاطر که حزین باشد",
@@ -621,11 +629,12 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:50:18.003288+00:00",
     "id": "CMP-021",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1941.json",
     "stagedAt": "2026-12-29T15:50:18.003373+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "تکراری — دقیقاً همان فایل صوتی آستان جانان (AV-231) است",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
     "matchReelId": "AV-035",
@@ -689,14 +698,15 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:50:18.003530+00:00",
     "id": "CMP-023",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1941.json",
     "stagedAt": "2026-12-29T15:50:18.003553+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "تکراری — دقیقاً همان اجرای آلبوم یاد ایام (AV-034) است",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
-    "matchReelId": "AV-022",
+    "matchReelId": "AV-209",
     "firstLine": "غزال اگر به کمند اوفتد عجب نبود",
     "verseLines": [
       "غزال اگر به کمند اوفتد عجب نبود",
@@ -723,14 +733,15 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T15:50:18.005916+00:00",
     "id": "CMP-024",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1943.json",
     "stagedAt": "2026-12-29T15:50:18.005960+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "تکراری — دقیقاً همان فایل صوتی قاصدک (AV-209) است",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
-    "matchReelId": "AV-020",
+    "matchReelId": "AV-217",
     "firstLine": "رو سر بنه به بالین تنها مرا رها کن",
     "verseLines": [
       "رو سر بنه به بالین تنها مرا رها کن",
@@ -764,7 +775,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-016",
+    "matchReelId": "AV-206",
     "firstLine": "گرچه دانم که به جایی نبرد راه غریب",
     "verseLines": [
       "گرچه دانم که به جایی نبرد راه غریب",
@@ -798,7 +809,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-010",
+    "matchReelId": "AV-202",
     "firstLine": "نماز شام غریبان چو گریه آغازم",
     "verseLines": [
       "نماز شام غریبان چو گریه آغازم",
@@ -832,7 +843,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-009",
+    "matchReelId": "AV-221",
     "firstLine": "من چشم از او چگونه توانم نگاه داشت",
     "verseLines": [
       "من چشم از او چگونه توانم نگاه داشت",
@@ -934,7 +945,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-006",
+    "matchReelId": "AV-203",
     "firstLine": "تا معطر کنم از لطف نسیم تو مشام",
     "verseLines": [
       "تا معطر کنم از لطف نسیم تو مشام",
@@ -968,7 +979,7 @@
     "timestampVerified": false
   },
   {
-    "matchReelId": "AV-005",
+    "matchReelId": "AV-199",
     "firstLine": "قیامتم که به دیوان حشر پیش آرند",
     "verseLines": [
       "قیامتم که به دیوان حشر پیش آرند",
@@ -1029,11 +1040,12 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T16:10:24.843680+00:00",
     "id": "CMP-033",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1920.json",
     "stagedAt": "2026-12-29T16:10:24.843773+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "اجرای اصلی (AV-171) تصنیف گنبد مینا است — طبق قانون، مقایسه فقط آواز با آواز باشد",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   },
   {
     "matchReelId": "AV-076",
@@ -1131,10 +1143,11 @@
     "audioVerified": false,
     "addedAt": "2026-12-29T16:10:24.848663+00:00",
     "id": "CMP-036",
-    "status": "pending",
+    "status": "rejected",
     "sourceFile": "compare_alt_20261229_1923.json",
     "stagedAt": "2026-12-29T16:10:24.848707+00:00",
-    "rejectReason": "",
-    "timestampVerified": false
+    "rejectReason": "اجرای اصلی (AV-137) تصنیف بی‌همزبان است — طبق قانون، مقایسه فقط آواز با آواز باشد",
+    "timestampVerified": false,
+    "rejectedAt": "2026-12-31T12:29:43.895348+00:00"
   }
 ]

@@ -94,7 +94,7 @@
     "trackTitle": "برگ سبز ۲۱۶ — افشاری، رهاب",
     "trackLengthSec": 1712,
     "verseStartSec": 1445,
-    "verseEndSec": 1505.0,
+    "verseEndSec": 1505,
     "comparisonNote": "داغ دل حافظ، این بار در رهاب افشاری با سنتور رضا ورزنده.",
     "audioVerified": true,
     "addedAt": "2026-12-29T15:44:32.498982+00:00",
@@ -109,7 +109,7 @@
     "altId": "ALT-003"
   },
   {
-    "matchReelId": "AV-068",
+    "matchReelId": "AV-237",
     "firstLine": "مفلسانیم و هوای می و مطرب داریم",
     "verseLines": [
       "مفلسانیم و هوای می و مطرب داریم",
@@ -144,5 +144,78 @@
     "updatedAt": "2026-12-29T16:27:52.753Z",
     "approvedAt": "2026-12-29T16:27:56.033Z",
     "altId": "ALT-005"
+  },
+  {
+    "matchReelId": "AV-235",
+    "firstLine": "چنانت دوست می‌دارم که گر روزی فراق افتد",
+    "verseLines": [
+      "چنانت دوست می‌دارم که گر روزی فراق افتد",
+      "تو صبر از من توانی کرد و من صبر از تو نتوانم"
+    ],
+    "poet": "سعدی",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "mahour"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "مرغ سخندان — اجرای خصوصی",
+    "year": "1365",
+    "instrumentalists": "حبیب‌الله بدیعی (ویولن)",
+    "audioUrl": "https://archive.org/download/morghe-sokhandan-shajarian-badiee-manzele-ali-khademi-65.6.8-mahour/Morghe%20Sokhandan%20-%20Shajarian%20%26%20Badiee%20-%20Manzele%20Ali%20Khademi%20-%2065.6.8%20-%20Mahour.mp3",
+    "listenUrl": "https://khosousi.com/morghe-sokhandan-shajarian-badiee/",
+    "trackTitle": "مرغ سخندان — ماهور، ۸ شهریور ۱۳۶۵",
+    "trackLengthSec": 2206,
+    "verseStartSec": 500,
+    "verseEndSec": 600,
+    "comparisonNote": "دوست داشتن سعدی، این بار در ماهور.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:17.988765+00:00",
+    "id": "ALT-005",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1930.json",
+    "stagedAt": "2026-12-29T15:49:17.988780+00:00",
+    "rejectReason": "",
+    "timestampVerified": false,
+    "updatedAt": "2026-12-31T12:24:13.899Z",
+    "approvedAt": "2026-12-31T12:24:19.490Z",
+    "altId": "ALT-005"
+  },
+  {
+    "matchReelId": "AV-234",
+    "firstLine": "روز هجران و شب فرقت یار آخر شد",
+    "verseLines": [
+      "روز هجران و شب فرقت یار آخر شد",
+      "زدم این فال و گذشت اختر و کار آخر شد"
+    ],
+    "poet": "حافظ",
+    "vocalist": "محمدرضا شجریان",
+    "dastgahs": [
+      "bayat_tork"
+    ],
+    "gushehs": [
+      "نامشخص"
+    ],
+    "album": "روز هجران — اجرای خصوصی",
+    "year": "1357",
+    "instrumentalists": "جلال ذوالفنون",
+    "audioUrl": "https://archive.org/download/rouze-hejran-shajarian-zolfonoun-bayate-tork-57.12.11/Rouze%20Hejran%20-%20Shajarian%20%26%20Zolfonoun%20-%20Bayate%20Tork%20-%2057.12.11.mp3",
+    "listenUrl": "https://khosousi.com/rouze-hejran-shajarian-zolfonoun/",
+    "trackTitle": "روز هجران — بیات ترک، ۱۱ اسفند ۱۳۵۷",
+    "trackLengthSec": 1345,
+    "verseStartSec": 349.2,
+    "verseEndSec": 360,
+    "comparisonNote": "پایان هجران حافظ، در بیات ترک.",
+    "audioVerified": true,
+    "addedAt": "2026-12-29T15:49:32.983774+00:00",
+    "id": "ALT-006",
+    "status": "approved",
+    "sourceFile": "compare_alt_20261229_1931.json",
+    "stagedAt": "2026-12-29T15:49:32.983852+00:00",
+    "rejectReason": "",
+    "timestampVerified": false,
+    "updatedAt": "2026-12-31T12:30:18.562Z",
+    "approvedAt": "2026-12-31T12:30:23.098Z"
   }
 ]
